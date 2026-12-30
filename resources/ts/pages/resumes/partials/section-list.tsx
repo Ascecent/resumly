@@ -257,7 +257,7 @@ export const SectionList = ({
                                                     onKeyDown={
                                                         handleHeadingKeyDown
                                                     }
-                                                    className="w-full rounded-lg bg-[#f4f4f6] px-4 py-2 text-sm font-semibold text-neutral-900 ring-1 ring-neutral-300 outline-none"
+                                                    className="w-full rounded-lg bg-[#f1f5f9] px-4 py-2 text-sm font-semibold text-neutral-900 ring-1 ring-neutral-300 outline-none"
                                                 />
                                                 {headingLocked ? (
                                                     <Box className="flex items-center gap-2 text-xs text-neutral-500">
@@ -275,7 +275,7 @@ export const SectionList = ({
                                                                     'heading',
                                                                 )
                                                             }
-                                                            className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#d61f69] hover:underline"
+                                                            className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#0f766e] hover:underline"
                                                         >
                                                             <RefreshCw
                                                                 size={12}
@@ -510,7 +510,7 @@ export const SectionList = ({
                     variant="contained"
                     onClick={addDialog.openDialog}
                     startIcon={<Plus size={18} />}
-                    className="rounded-full! bg-linear-to-r from-[#ec1c79] to-[#ff6b57] px-8! py-4! text-base! font-semibold! text-white! shadow-sm!"
+                    className="rounded-full! bg-linear-to-r from-[#0d9488] to-[#0284c7] px-8! py-4! text-base! font-semibold! text-white! shadow-sm!"
                 >
                     Add Content
                 </Button>
@@ -543,7 +543,7 @@ export const SectionList = ({
                                 onClick={() =>
                                     handleSelectSectionType(type.value)
                                 }
-                                className="flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-[#ec1c79] hover:bg-[#fdf2f6]/40"
+                                className="flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-[#0d9488] hover:bg-[#f0fdfa]"
                             >
                                 <Box className="flex items-center gap-2 text-neutral-950">
                                     <Icon size={19} />

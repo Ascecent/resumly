@@ -3,7 +3,12 @@
 <head>
     <meta charset="utf-8">
     <title>{{ $title }}</title>
+    @if (! empty($fontFallbackUrl))
+        <link rel="stylesheet" href="{{ $fontFallbackUrl }}">
+    @endif
     <style>
+        {!! $fontFaceCss !!}
+
         @page {
             size: {{ $pageSize }};
             margin: {{ $marginY }}mm {{ $marginX }}mm;
@@ -19,7 +24,7 @@
             padding: 0;
             background: #ffffff;
             color: #171717;
-            font-family: {{ $fontFamily }}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: {!! $fontFamily !!};
             font-size: {{ $basePt }}pt;
             line-height: {{ $lineHeight }};
             -webkit-print-color-adjust: exact;

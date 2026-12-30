@@ -48,7 +48,7 @@ export const SteppedSliderRow = ({
             </Box>
 
             <Box className="flex items-center gap-2">
-                <Box className="flex flex-1 items-center gap-0.5 rounded-xl bg-[#f1f2f5] p-1">
+                <Box className="flex flex-1 items-center gap-0.5 rounded-xl bg-[#f1f5f9] p-1">
                     {Array.from({ length: steps + 1 }).map((_, index) => {
                         const target = Number((min + index * step).toFixed(2));
                         const isSelected = index === currentIndex;
@@ -61,7 +61,7 @@ export const SteppedSliderRow = ({
                                 onClick={() => onChange(target)}
                                 className={
                                     isSelected
-                                        ? 'h-7 flex-1 cursor-pointer rounded-md bg-[#6d28d9] transition-colors'
+                                        ? 'h-7 flex-1 cursor-pointer rounded-md bg-[#0f766e] transition-colors'
                                         : 'h-7 flex-1 cursor-pointer rounded-md transition-colors hover:bg-neutral-200/80'
                                 }
                             />

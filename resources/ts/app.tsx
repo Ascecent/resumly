@@ -32,7 +32,7 @@ const resolvePage = async (name: string): Promise<ResolvedComponent> => {
 
 void createInertiaApp({
     progress: {
-        color: '#4B5563',
+        color: '#0f766e',
     },
     resolve: resolvePage,
     strictMode: true,

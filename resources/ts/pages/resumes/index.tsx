@@ -34,15 +34,15 @@ export default function Page({ resumes }: PageProps) {
     const user = auth.user;
 
     return (
-        <Box className="min-h-screen bg-[#f4f3ef]">
+        <Box className="min-h-screen bg-[#f2f5f7]">
             <Box className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-8 lg:flex-row">
                 <Box
                     component="aside"
-                    className="flex w-full shrink-0 flex-col justify-between gap-6 rounded-2xl bg-[#eae7e0] p-6 lg:min-h-[600px] lg:w-64 lg:self-start"
+                    className="flex w-full shrink-0 flex-col justify-between gap-6 rounded-2xl bg-[#e6ecf0] p-6 lg:min-h-[600px] lg:w-64 lg:self-start"
                 >
                     <Box className="flex flex-col gap-6">
                         <Box className="flex items-center gap-2 px-2 pt-2">
-                            <Box className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#ec1c79] to-[#ff6b57] text-base font-bold text-white shadow-xs">
+                            <Box className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#0d9488] to-[#0284c7] text-base font-bold text-white shadow-xs">
                                 R
                             </Box>
                             <Typography className="text-xl! font-bold! tracking-tight! text-neutral-950!">

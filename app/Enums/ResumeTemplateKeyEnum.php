@@ -22,7 +22,7 @@ enum ResumeTemplateKeyEnum: string
     {
         return match ($this) {
             self::CLASSIC => [
-                'font' => 'Georgia',
+                'font' => 'Source Serif 4',
                 'accent' => '#1f2937',
                 'pageSize' => 'a4',
                 'margin' => 'normal',
@@ -34,7 +34,7 @@ enum ResumeTemplateKeyEnum: string
             ],
             self::MODERN => [
                 'font' => 'Instrument Sans',
-                'accent' => '#9d174d',
+                'accent' => '#0f766e',
                 'pageSize' => 'a4',
                 'margin' => 'normal',
                 'spacing' => 'normal',
@@ -45,7 +45,7 @@ enum ResumeTemplateKeyEnum: string
             ],
             self::COMPACT => [
                 'font' => 'Instrument Sans',
-                'accent' => '#1f2937',
+                'accent' => '#0f172a',
                 'pageSize' => 'a4',
                 'margin' => 'compact',
                 'spacing' => 'compact',
@@ -56,7 +56,7 @@ enum ResumeTemplateKeyEnum: string
             ],
             self::SIDEBAR => [
                 'font' => 'Instrument Sans',
-                'accent' => '#9d174d',
+                'accent' => '#0369a1',
                 'pageSize' => 'a4',
                 'margin' => 'normal',
                 'spacing' => 'normal',

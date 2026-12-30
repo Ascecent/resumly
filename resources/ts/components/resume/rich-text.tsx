@@ -81,12 +81,12 @@ export const RichText = ({ value, onChange, placeholder }: RichTextProps) => {
 
     const toolClass = (active: boolean) =>
         active
-            ? 'rounded-lg! bg-violet-100! p-2! text-violet-700!'
+            ? 'rounded-lg! bg-teal-100! p-2! text-teal-800!'
             : 'rounded-lg! p-2! text-neutral-700! hover:bg-neutral-200/70!';
 
     return (
-        <Box className="resume-tiptap overflow-hidden rounded-xl border border-neutral-200/80 bg-[#f4f4f6] transition-colors focus-within:border-neutral-400 focus-within:bg-white">
-            <Box className="flex flex-wrap items-center gap-2 border-b border-neutral-200/80 bg-[#eceef2] px-2 py-2">
+        <Box className="resume-tiptap overflow-hidden rounded-xl border border-neutral-200/80 bg-[#f1f5f9] transition-colors focus-within:border-neutral-400 focus-within:bg-white">
+            <Box className="flex flex-wrap items-center gap-2 border-b border-neutral-200/80 bg-[#e6ecf0] px-2 py-2">
                 <Tooltip title="Bold">
                     <IconButton
                         size="small"

@@ -4,6 +4,11 @@ import { ResumeTemplateKey } from '@/enums/resume-template-key';
 import type { ResumeTemplateKeyValue } from '@/enums/resume-template-key';
 import { SteppedSliderRow } from '@/pages/resumes/partials/stepped-slider-row';
 import type { ResumeDocument, Theme } from '@/types/resume';
+import {
+    RESUME_FONT_GROUPS,
+    resolveResumeFontFamily,
+} from '@/utils/resume-fonts';
+import type { ResumeFontOption } from '@/utils/resume-fonts';
 
 interface CustomizePanelProps {
     resume: ResumeDocument;
@@ -15,11 +20,11 @@ interface CustomizePanelProps {
 }
 
 const ACCENT_SWATCHES = [
-    '#1f2937',
-    '#9d174d',
-    '#6d28d9',
-    '#1d4ed8',
+    '#0f172a',
     '#0f766e',
+    '#0369a1',
+    '#1d4ed8',
+    '#b45309',
     '#334155',
     '#991b1b',
 ];
@@ -32,8 +37,6 @@ const NAV_ITEMS = [
     { id: 'customize-colors', label: 'Colors' },
     { id: 'customize-document', label: 'Document' },
 ];
-
-const FONT_OPTIONS = ['Instrument Sans', 'Georgia', 'Palatino'];
 
 const DATE_FORMAT_OPTIONS = [
     { value: 'MM/YYYY', label: '01/2026' },
@@ -108,6 +111,13 @@ export const CustomizePanel = ({
         onChangeTheme({ accent: event.target.value });
     };
 
+    const handleSelectFont = (option: ResumeFontOption) => {
+        onChangeTheme({
+            font: option.family,
+            serif: option.category === 'serif',
+        });
+    };
+
     const handleSelectA4 = () => {
         onChangeTheme({ pageSize: 'a4' });
     };
@@ -118,8 +128,8 @@ export const CustomizePanel = ({
 
     const pillClass = (active: boolean) =>
         active
-            ? 'flex-1 cursor-pointer rounded-xl bg-[#1d1836] px-4 py-2 text-sm font-semibold text-white transition-colors'
-            : 'flex-1 cursor-pointer rounded-xl bg-[#f4f4f6] px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#e8e9ee]';
+            ? 'flex-1 cursor-pointer rounded-xl bg-[#0f172a] px-4 py-2 text-sm font-semibold text-white transition-colors'
+            : 'flex-1 cursor-pointer rounded-xl bg-[#f1f5f9] px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#e2e8f0]';
 
     return (
         <Box className="flex items-start gap-6">
@@ -137,7 +147,7 @@ export const CustomizePanel = ({
                             onClick={() => handleJump(item.id)}
                             className={
                                 active
-                                    ? 'cursor-pointer border-l-2 border-[#6d28d9] py-2 pl-4 text-left text-sm font-bold text-[#6d28d9]'
+                                    ? 'cursor-pointer border-l-2 border-[#0f766e] py-2 pl-4 text-left text-sm font-bold text-[#0f766e]'
                                     : 'cursor-pointer border-l-2 border-transparent py-2 pl-4 text-left text-sm font-medium text-neutral-600 hover:text-neutral-950'
                             }
                         >
@@ -177,11 +187,11 @@ export const CustomizePanel = ({
                                         }
                                         className={
                                             selected
-                                                ? 'flex cursor-pointer flex-col gap-2 rounded-xl border-2 border-[#6d28d9] bg-[#f8f5ff] p-4 text-left transition-all'
+                                                ? 'flex cursor-pointer flex-col gap-2 rounded-xl border-2 border-[#0f766e] bg-[#f0fdfa] p-4 text-left transition-all'
                                                 : 'flex cursor-pointer flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-neutral-400'
                                         }
                                     >
-                                        <Box className="flex h-16 w-full flex-col gap-2 rounded-lg bg-[#f4f4f6] p-2">
+                                        <Box className="flex h-16 w-full flex-col gap-2 rounded-lg bg-[#f1f5f9] p-2">
                                             <Box
                                                 className="h-2 w-1/2 rounded-full"
                                                 style={{
@@ -336,21 +346,47 @@ export const CustomizePanel = ({
                         >
                             Font
                         </Typography>
-                        <Box className="flex flex-wrap gap-2">
-                            {FONT_OPTIONS.map((font) => (
-                                <button
-                                    key={font}
-                                    type="button"
-                                    onClick={() =>
-                                        onChangeTheme({
-                                            font,
-                                            serif: font !== 'Instrument Sans',
-                                        })
-                                    }
-                                    className={pillClass(theme.font === font)}
+                        <Box className="flex flex-col gap-4">
+                            {RESUME_FONT_GROUPS.map((group) => (
+                                <Box
+                                    key={group.category}
+                                    className="flex flex-col gap-2"
                                 >
-                                    {font}
-                                </button>
+                                    <Typography className="text-xs! font-bold! tracking-wider! text-neutral-500! uppercase!">
+                                        {group.label}
+                                    </Typography>
+                                    <Box className="grid grid-cols-2 gap-2">
+                                        {group.fonts.map((option) => {
+                                            const selected =
+                                                theme.font === option.family;
+
+                                            return (
+                                                <button
+                                                    key={option.family}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleSelectFont(option)
+                                                    }
+                                                    style={{
+                                                        fontFamily:
+                                                            resolveResumeFontFamily(
+                                                                option.family,
+                                                                option.category ===
+                                                                    'serif',
+                                                            ),
+                                                    }}
+                                                    className={
+                                                        selected
+                                                            ? 'cursor-pointer rounded-xl border-2 border-[#0f766e] bg-[#f0fdfa] px-4 py-2 text-left text-[15px] font-semibold text-[#0f172a] transition-all'
+                                                            : 'cursor-pointer rounded-xl border border-neutral-200 bg-white px-4 py-2 text-left text-[15px] font-medium text-neutral-800 transition-all hover:border-neutral-400 hover:bg-neutral-50'
+                                                    }
+                                                >
+                                                    {option.family}
+                                                </button>
+                                            );
+                                        })}
+                                    </Box>
+                                </Box>
                             ))}
                         </Box>
                     </CardContent>

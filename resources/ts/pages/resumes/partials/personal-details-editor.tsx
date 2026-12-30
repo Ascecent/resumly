@@ -45,7 +45,7 @@ interface PersonalDetailsEditorProps {
 }
 
 const INPUT_CLASS =
-    'w-full rounded-xl bg-[#f4f4f6] px-4 py-3 text-[15px] text-neutral-950 outline-none ring-1 ring-transparent transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-neutral-400';
+    'w-full rounded-xl bg-[#f1f5f9] px-4 py-3 text-[15px] text-neutral-950 outline-none ring-1 ring-transparent transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-neutral-400';
 
 const ALIGN_OPTIONS = [
     { value: 'left', icon: AlignLeft },
@@ -233,7 +233,7 @@ export const PersonalDetailsEditor = ({
                                                 onClick={
                                                     handleUseFullNameTranslation
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#d61f69] hover:underline"
+                                                className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#0f766e] hover:underline"
                                             >
                                                 <RefreshCw size={12} />
                                                 Use translation
@@ -267,7 +267,7 @@ export const PersonalDetailsEditor = ({
                                                 onClick={
                                                     handleUseHeadlineTranslation
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#d61f69] hover:underline"
+                                                className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#0f766e] hover:underline"
                                             >
                                                 <RefreshCw size={12} />
                                                 Use translation
@@ -294,7 +294,7 @@ export const PersonalDetailsEditor = ({
                                 type="button"
                                 aria-label="Upload profile photo"
                                 onClick={handleTriggerFileInput}
-                                className="flex h-30 w-30 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#f0f1f4] text-neutral-400 transition-colors hover:bg-[#e5e7ec] hover:text-neutral-700"
+                                className="flex h-30 w-30 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#f1f5f9] text-neutral-400 transition-colors hover:bg-[#e2e8f0] hover:text-neutral-700"
                             >
                                 {resume.photoUrl ? (
                                     <img
@@ -357,7 +357,7 @@ export const PersonalDetailsEditor = ({
                                     </Box>
 
                                     <Box className="flex items-center gap-2">
-                                        <Box className="flex flex-1 items-center gap-2 rounded-xl bg-[#f4f4f6] pr-2 ring-1 ring-transparent transition-all focus-within:bg-white focus-within:ring-neutral-400">
+                                        <Box className="flex flex-1 items-center gap-2 rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent transition-all focus-within:bg-white focus-within:ring-neutral-400">
                                             <input
                                                 id={`detail-${linkKey}`}
                                                 type={meta.inputType ?? 'text'}
@@ -383,7 +383,7 @@ export const PersonalDetailsEditor = ({
                                                     }
                                                     className={
                                                         isLinkVisible
-                                                            ? 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#d61f69] shadow-2xs'
+                                                            ? 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0f766e] shadow-2xs'
                                                             : 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-medium text-neutral-700 shadow-2xs hover:text-neutral-950'
                                                     }
                                                 >
@@ -437,7 +437,7 @@ export const PersonalDetailsEditor = ({
                                         onClick={() =>
                                             handleAddDetail(chip.type)
                                         }
-                                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#f4f4f6] px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#e9eaee] hover:text-neutral-950"
+                                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#f1f5f9] px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#e2e8f0] hover:text-neutral-950"
                                     >
                                         <Plus size={14} />
                                         <span>{chip.label}</span>
@@ -468,7 +468,7 @@ export const PersonalDetailsEditor = ({
                         fullWidth
                         onClick={onDone}
                         startIcon={<Check size={18} />}
-                        className="rounded-xl! bg-linear-to-r from-[#ec1c79] to-[#ff6b57] py-4! text-base! font-semibold! text-white! shadow-sm!"
+                        className="rounded-xl! bg-linear-to-r from-[#0d9488] to-[#0284c7] py-4! text-base! font-semibold! text-white! shadow-sm!"
                     >
                         Done
                     </Button>
@@ -506,7 +506,7 @@ export const PersonalDetailsEditor = ({
                                 <Typography className="text-[15px]! font-medium! text-neutral-800!">
                                     Header alignment
                                 </Typography>
-                                <Box className="flex items-center gap-2 rounded-xl bg-[#f4f4f6] p-1">
+                                <Box className="flex items-center gap-2 rounded-xl bg-[#f1f5f9] p-1">
                                     {ALIGN_OPTIONS.map((option) => {
                                         const AlignIcon = option.icon;
                                         const active =

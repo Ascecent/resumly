@@ -14,6 +14,20 @@ use RuntimeException;
 
 class ResumePdfService
 {
+    private const array SERIF_FONTS = [
+        'Source Serif 4',
+        'Merriweather',
+        'Lora',
+        'EB Garamond',
+        'Playfair Display',
+        'Georgia',
+        'Palatino',
+    ];
+
+    private const array MONO_FONTS = [
+        'JetBrains Mono',
+    ];
+
     /**
      * @return array{bytes: string, filename: string}
      */
@@ -55,9 +69,15 @@ class ResumePdfService
         $pageSize = ($theme['pageSize'] ?? 'a4') === 'letter' ? 'letter' : 'A4';
         $dateFormat = (string) ($theme['dateFormat'] ?? 'MM/YYYY');
         $accent = (string) ($theme['accent'] ?? '#1f2937');
-        $font = ! empty($theme['serif'])
-            ? 'Georgia, serif'
-            : (string) ($theme['font'] ?? 'Instrument Sans');
+
+        $rawFont = is_string($theme['font'] ?? null) ? trim($theme['font']) : '';
+        $selectedFont = $this->sanitizeFontName(
+            $rawFont !== '' ? $rawFont : (! empty($theme['serif']) ? 'Source Serif 4' : 'Instrument Sans'),
+        );
+        $fontFamily = $this->buildFontStack($selectedFont, ! empty($theme['serif']));
+        $fontFaceCss = $this->buildFontFaceCss($selectedFont);
+        $fontFallbackUrl = $fontFaceCss === '' ? $this->buildBunnyFallbackUrl($selectedFont) : null;
+
         $headerAlign = (string) ($theme['headerAlign'] ?? 'left');
         $showContactIcons = (bool) ($theme['showContactIcons'] ?? true);
         $isSidebar = ($theme['columns'] ?? 'single') === 'sidebar';
@@ -126,7 +146,9 @@ class ResumePdfService
             'marginX' => $marginX,
             'marginY' => $marginY,
             'accent' => $accent,
-            'fontFamily' => $font,
+            'fontFamily' => $fontFamily,
+            'fontFaceCss' => $fontFaceCss,
+            'fontFallbackUrl' => $fontFallbackUrl,
             'headerAlign' => $headerAlign,
             'showPhoto' => $showPhoto,
             'photoDataUri' => $photoDataUri,
@@ -136,6 +158,106 @@ class ResumePdfService
             'sideSections' => $sideSections,
             'mainSections' => $mainSections,
         ];
+    }
+
+    private function sanitizeFontName(string $font): string
+    {
+        $clean = trim((string) preg_replace('/[^a-zA-Z0-9\s\-]/', '', $font));
+
+        return $clean !== '' ? $clean : 'Instrument Sans';
+    }
+
+    private function buildFontStack(string $font, bool $legacySerif): string
+    {
+        if (in_array($font, self::MONO_FONTS, true)) {
+            return "'{$font}', ui-monospace, SFMono-Regular, Menlo, monospace";
+        }
+
+        if (in_array($font, self::SERIF_FONTS, true) || ($legacySerif && $font === '')) {
+            return "'{$font}', Georgia, 'Times New Roman', serif";
+        }
+
+        return "'{$font}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+    }
+
+    private function buildFontFaceCss(string $fontFamily): string
+    {
+        $manifestPath = public_path('build/fonts-manifest.json');
+
+        if (! File::exists($manifestPath)) {
+            return '';
+        }
+
+        /** @var mixed $decoded */
+        $decoded = json_decode(File::get($manifestPath), true);
+
+        if (! is_array($decoded) || ! is_array($decoded['families'] ?? null)) {
+            return '';
+        }
+
+        $matchedFamily = null;
+
+        foreach ($decoded['families'] as $entry) {
+            if (is_array($entry) && ($entry['family'] ?? null) === $fontFamily) {
+                $matchedFamily = $entry;
+
+                break;
+            }
+        }
+
+        if ($matchedFamily === null || ! is_array($matchedFamily['variants'] ?? null)) {
+            return '';
+        }
+
+        $rules = [];
+
+        foreach ($matchedFamily['variants'] as $variantKey => $variant) {
+            if (! is_string($variantKey) || ! is_array($variant) || ! is_array($variant['files'] ?? null)) {
+                continue;
+            }
+
+            $parts = explode(':', $variantKey, 2);
+            $weight = $parts[0] !== '' ? $parts[0] : '400';
+            $style = $parts[1] ?? 'normal';
+
+            foreach ($variant['files'] as $file) {
+                if (! is_array($file) || ($file['format'] ?? null) !== 'woff2' || ! is_string($file['file'] ?? null)) {
+                    continue;
+                }
+
+                $assetPath = public_path('build/'.ltrim($file['file'], '/'));
+
+                if (! File::exists($assetPath)) {
+                    continue;
+                }
+
+                $base64 = base64_encode(File::get($assetPath));
+                $unicodeLine = is_string($file['unicodeRange'] ?? null) && $file['unicodeRange'] !== ''
+                    ? "\n  unicode-range: {$file['unicodeRange']};"
+                    : '';
+
+                $rules[] = "@font-face {\n"
+                    ."  font-family: '{$fontFamily}';\n"
+                    ."  font-style: {$style};\n"
+                    ."  font-weight: {$weight};\n"
+                    ."  font-display: block;\n"
+                    ."  src: url('data:font/woff2;base64,{$base64}') format('woff2');{$unicodeLine}\n"
+                    .'}';
+            }
+        }
+
+        return implode("\n", $rules);
+    }
+
+    private function buildBunnyFallbackUrl(string $fontFamily): ?string
+    {
+        if (in_array($fontFamily, ['Georgia', 'Palatino'], true)) {
+            return null;
+        }
+
+        $slug = Str::slug($fontFamily);
+
+        return "https://fonts.bunny.net/css?family={$slug}:400,400i,500,600,700,700i&display=swap";
     }
 
     /**

@@ -205,7 +205,7 @@ export const EditorTopBar = ({
 
     const modeButtonClass = (active: boolean) =>
         active
-            ? 'flex cursor-pointer items-center gap-2 rounded-xl bg-[#fdf2f6] px-4 py-2 text-[15px] font-semibold text-[#d61f69] transition-colors'
+            ? 'flex cursor-pointer items-center gap-2 rounded-xl bg-[#f0fdfa] px-4 py-2 text-[15px] font-semibold text-[#0f766e] transition-colors'
             : 'flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[15px] font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950';
 
     return (
@@ -254,14 +254,14 @@ export const EditorTopBar = ({
                             onClick={handleOpenLocale}
                             className={
                                 syncing
-                                    ? 'flex cursor-wait items-center gap-2 rounded-xl bg-[#fdf2f6] px-4 py-2 text-[15px] font-semibold text-[#d61f69]'
-                                    : 'flex cursor-pointer items-center gap-2 rounded-xl bg-[#f4f4f6] px-4 py-2 text-[15px] font-medium text-neutral-900 transition-colors hover:bg-[#e9eaee]'
+                                    ? 'flex cursor-wait items-center gap-2 rounded-xl bg-[#f0fdfa] px-4 py-2 text-[15px] font-semibold text-[#0f766e]'
+                                    : 'flex cursor-pointer items-center gap-2 rounded-xl bg-[#f1f5f9] px-4 py-2 text-[15px] font-medium text-neutral-900 transition-colors hover:bg-[#e2e8f0]'
                             }
                         >
                             {syncing ? (
                                 <Loader2
                                     size={17}
-                                    className="animate-spin text-[#d61f69]"
+                                    className="animate-spin text-[#0f766e]"
                                 />
                             ) : (
                                 <Globe size={17} className="text-neutral-600" />
@@ -304,7 +304,7 @@ export const EditorTopBar = ({
                             <button
                                 type="button"
                                 onClick={handleStartEditingTitle}
-                                className="flex max-w-56 cursor-pointer items-center gap-2 rounded-xl bg-[#f4f4f6] px-4 py-2 text-[15px] font-medium text-neutral-900 transition-colors hover:bg-[#e9eaee]"
+                                className="flex max-w-56 cursor-pointer items-center gap-2 rounded-xl bg-[#f1f5f9] px-4 py-2 text-[15px] font-medium text-neutral-900 transition-colors hover:bg-[#e2e8f0]"
                             >
                                 <span className="truncate">{resume.title}</span>
                                 <ChevronDown
@@ -328,7 +328,7 @@ export const EditorTopBar = ({
                                     <Download size={18} />
                                 )
                             }
-                            className="rounded-xl! bg-[#1d1836]! px-6! py-2! text-[15px]! font-semibold! text-white! shadow-none! hover:bg-[#2a234c]!"
+                            className="rounded-xl! bg-[#0f172a]! px-6! py-2! text-[15px]! font-semibold! text-white! shadow-none! hover:bg-[#1e293b]!"
                         >
                             {downloading ? 'Downloading…' : 'Download'}
                         </Button>
@@ -346,7 +346,7 @@ export const EditorTopBar = ({
                 {syncing ? (
                     <LinearProgress
                         aria-label={translationStatus ?? 'Translating'}
-                        className="h-0.5! bg-[#fce7f3]! [&_.MuiLinearProgress-bar]:bg-[#d61f69]!"
+                        className="h-0.5! bg-[#ccfbf1]! [&_.MuiLinearProgress-bar]:bg-[#0f766e]!"
                     />
                 ) : null}
             </Box>
@@ -387,7 +387,7 @@ export const EditorTopBar = ({
                                             }
                                             className="flex flex-1 cursor-pointer items-center gap-2 text-left text-sm font-medium text-neutral-800"
                                         >
-                                            <Box className="flex w-4 justify-center text-[#d61f69]">
+                                            <Box className="flex w-4 justify-center text-[#0f766e]">
                                                 {isActive ? (
                                                     <Check size={15} />
                                                 ) : null}
@@ -437,7 +437,7 @@ export const EditorTopBar = ({
                             disabled={syncing}
                             startIcon={<RefreshCw size={18} />}
                             onClick={handleSyncClick}
-                            className="rounded-xl! bg-[#1d1836]! text-white!"
+                            className="rounded-xl! bg-[#0f172a]! text-white!"
                         >
                             {syncing ? 'Updating…' : 'Update translations'}
                         </Button>

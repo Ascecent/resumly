@@ -53,7 +53,7 @@ export const PersonalDetailsCard = ({
                     type="button"
                     aria-label="Edit personal details"
                     onClick={handleEditClick}
-                    className="absolute top-4 right-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-linear-to-r from-[#ec1c79] to-[#ff6b57] text-white shadow-xs transition-transform hover:scale-105"
+                    className="absolute top-4 right-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-linear-to-r from-[#0d9488] to-[#0284c7] text-white shadow-xs transition-transform hover:scale-105"
                 >
                     <Pencil size={14} />
                 </button>
@@ -108,7 +108,7 @@ export const PersonalDetailsCard = ({
                     type="button"
                     aria-label="Upload profile photo"
                     onClick={handlePhotoClick}
-                    className="mt-4 flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#f0f1f4] text-neutral-400 transition-colors hover:bg-[#e5e7ec] hover:text-neutral-600"
+                    className="mt-4 flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#f1f5f9] text-neutral-400 transition-colors hover:bg-[#e2e8f0] hover:text-neutral-600"
                 >
                     {resume.photoUrl ? (
                         <img

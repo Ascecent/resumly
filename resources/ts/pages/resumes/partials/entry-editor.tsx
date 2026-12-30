@@ -44,7 +44,7 @@ interface EntryEditorProps {
 }
 
 const INPUT_CLASS =
-    'w-full rounded-xl bg-[#f4f4f6] px-4 py-3 text-[15px] text-neutral-950 outline-none ring-1 ring-transparent transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-neutral-400';
+    'w-full rounded-xl bg-[#f1f5f9] px-4 py-3 text-[15px] text-neutral-950 outline-none ring-1 ring-transparent transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-neutral-400';
 
 const SKILL_LEVELS = [
     'Beginner',
@@ -242,7 +242,7 @@ export const EntryEditor = ({
                 <button
                     type="button"
                     onClick={() => onUseTranslation(section.id, field)}
-                    className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#d61f69] hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#0f766e] hover:underline"
                 >
                     <RefreshCw size={12} />
                     Use translation
@@ -279,7 +279,7 @@ export const EntryEditor = ({
                                         size="small"
                                         aria-label="Toggle entry visibility"
                                         onClick={handleToggleVisibility}
-                                        className="rounded-xl! bg-[#f4f4f6]! p-2! text-neutral-700!"
+                                        className="rounded-xl! bg-[#f1f5f9]! p-2! text-neutral-700!"
                                     >
                                         {entry.visible ? (
                                             <Eye size={16} />
@@ -293,7 +293,7 @@ export const EntryEditor = ({
                                         size="small"
                                         aria-label="Delete entry"
                                         onClick={handleDeleteEntry}
-                                        className="rounded-xl! bg-[#f4f4f6]! p-2! text-neutral-700! hover:text-red-600!"
+                                        className="rounded-xl! bg-[#f1f5f9]! p-2! text-neutral-700! hover:text-red-600!"
                                     >
                                         <Trash2 size={16} />
                                     </IconButton>
@@ -398,7 +398,7 @@ export const EntryEditor = ({
                                             `entries.${entryId}.organization`,
                                         )}
                                     </Box>
-                                    <Box className="flex items-center gap-2 rounded-xl bg-[#f4f4f6] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
+                                    <Box className="flex items-center gap-2 rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
                                         <input
                                             id="entry-organization"
                                             type="text"
@@ -412,7 +412,7 @@ export const EntryEditor = ({
                                             onClick={handleToggleLinkInput}
                                             className={
                                                 showLinkInput || entry?.url
-                                                    ? 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#d61f69] shadow-2xs'
+                                                    ? 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0f766e] shadow-2xs'
                                                     : 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-medium text-neutral-600 shadow-2xs hover:text-neutral-900'
                                             }
                                         >
@@ -442,7 +442,7 @@ export const EntryEditor = ({
                                         >
                                             Start Date
                                         </label>
-                                        <Box className="flex items-center rounded-xl bg-[#f4f4f6] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
+                                        <Box className="flex items-center rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
                                             <input
                                                 id="entry-start-date"
                                                 type="month"
@@ -472,7 +472,7 @@ export const EntryEditor = ({
                                         >
                                             End Date
                                         </label>
-                                        <Box className="flex items-center rounded-xl bg-[#f4f4f6] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
+                                        <Box className="flex items-center rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
                                             <input
                                                 id="entry-end-date"
                                                 type="month"
@@ -566,7 +566,7 @@ export const EntryEditor = ({
                         fullWidth
                         onClick={onDone}
                         startIcon={<Check size={18} />}
-                        className="rounded-xl! bg-linear-to-r from-[#ec1c79] to-[#ff6b57] py-4! text-base! font-semibold! text-white! shadow-sm!"
+                        className="rounded-xl! bg-linear-to-r from-[#0d9488] to-[#0284c7] py-4! text-base! font-semibold! text-white! shadow-sm!"
                     >
                         Done
                     </Button>
@@ -615,7 +615,7 @@ export const EntryEditor = ({
                                 <Typography className="text-[15px]! font-medium! text-neutral-800!">
                                     Heading alignment
                                 </Typography>
-                                <Box className="flex items-center gap-2 rounded-xl bg-[#f4f4f6] p-1">
+                                <Box className="flex items-center gap-2 rounded-xl bg-[#f1f5f9] p-1">
                                     {ALIGN_OPTIONS.map((option) => {
                                         const AlignIcon = option.icon;
                                         const active =
@@ -654,7 +654,7 @@ export const EntryEditor = ({
                                     <Typography className="text-[15px]! font-medium! text-neutral-800!">
                                         Columns
                                     </Typography>
-                                    <Box className="flex items-center gap-2 rounded-xl bg-[#f4f4f6] p-1">
+                                    <Box className="flex items-center gap-2 rounded-xl bg-[#f1f5f9] p-1">
                                         {[1, 2, 3, 4].map((count) => (
                                             <button
                                                 key={count}

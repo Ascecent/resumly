@@ -570,7 +570,7 @@ export default function Page({ resume: initial }: PageProps) {
             : undefined;
 
     return (
-        <Box className="min-h-screen bg-[#f4f3ef]">
+        <Box className="min-h-screen bg-[#f2f5f7]">
             <EditorTopBar
                 resume={resume}
                 mode={mode}
@@ -593,18 +593,18 @@ export default function Page({ resume: initial }: PageProps) {
                         <Card
                             role="status"
                             aria-live="polite"
-                            className="rounded-2xl! border! border-pink-200! bg-[#fdf2f6]! shadow-none!"
+                            className="rounded-2xl! border! border-teal-200! bg-[#f0fdfa]! shadow-none!"
                         >
                             <CardContent className="flex items-center gap-4 p-4!">
                                 <Loader2
                                     size={20}
-                                    className="shrink-0 animate-spin text-[#d61f69]"
+                                    className="shrink-0 animate-spin text-[#0f766e]"
                                 />
                                 <Box className="flex flex-col">
-                                    <Typography className="text-[15px]! font-bold! text-[#831843]!">
+                                    <Typography className="text-[15px]! font-bold! text-[#134e4a]!">
                                         {translationActivity.label}
                                     </Typography>
-                                    <Typography className="text-sm! text-[#9d174d]/85!">
+                                    <Typography className="text-sm! text-[#115e59]/85!">
                                         {translationActivity.detail}
                                     </Typography>
                                 </Box>
@@ -635,7 +635,7 @@ export default function Page({ resume: initial }: PageProps) {
                                             )
                                         }
                                         onClick={handleSyncTranslations}
-                                        className="rounded-xl! bg-[#1d1836]! text-white!"
+                                        className="rounded-xl! bg-[#0f172a]! text-white!"
                                     >
                                         {syncing ? 'Updating…' : 'Update'}
                                     </Button>

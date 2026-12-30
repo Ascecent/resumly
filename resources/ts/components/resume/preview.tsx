@@ -8,6 +8,7 @@ import {
     formatResumeDate,
     stripHtml,
 } from '@/utils/resume-format';
+import { resolveResumeFontFamily } from '@/utils/resume-fonts';
 
 interface PreviewProps {
     resume: ResumeDocument;
@@ -273,7 +274,7 @@ export const Preview = ({ resume, paperId = 'resume-paper' }: PreviewProps) => {
                 width: `${paperWidth}px`,
                 minHeight: `${paperMinHeight}px`,
                 padding: `${marginY}mm ${marginX}mm`,
-                fontFamily: theme.serif ? 'Georgia, serif' : theme.font,
+                fontFamily: resolveResumeFontFamily(theme.font, theme.serif),
                 fontSize: `${basePt}pt`,
                 lineHeight,
             }}

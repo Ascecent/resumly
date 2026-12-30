@@ -189,6 +189,30 @@
             gap: 16px;
         }
 
+        .entry-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .entry-row-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .entry-meta-right {
+            flex-shrink: 0;
+            text-align: right;
+            color: #404040;
+        }
+
+        .entry-meta-inline {
+            color: #525252;
+        }
+
         .entry-dates {
             color: #404040;
         }
@@ -199,6 +223,7 @@
 
         .entry-body {
             min-width: 0;
+            flex: 1;
         }
 
         .entry-header {
@@ -213,13 +238,14 @@
             color: #171717;
         }
 
+        .entry-title a,
+        .entry-org a {
+            text-decoration: underline;
+        }
+
         .entry-org {
             font-style: italic;
             color: #262626;
-        }
-
-        .entry-org a {
-            text-decoration: underline;
         }
 
         .rich-html {
@@ -341,37 +367,87 @@
                         }
                         echo '</ul>';
                     } else {
+                        $layout = (string) ($section['entryLayout'] ?? 'left-column');
                         echo '<div class="entries">';
                         foreach ($section['entries'] as $entry) {
-                            $class = $entry['hasDateColumn'] ? 'entry with-dates' : 'entry';
-                            echo '<article class="'.$class.'">';
-                            if ($entry['hasDateColumn']) {
-                                echo '<div class="entry-dates">';
-                                if ($entry['dates'] !== '') {
-                                    echo '<div>'.e($entry['dates']).'</div>';
-                                }
-                                if ($entry['location'] !== '') {
-                                    echo '<div class="entry-location">'.e($entry['location']).'</div>';
+                            $primaryHtml = $entry['primaryUrl']
+                                ? '<a href="'.e($entry['primaryUrl']).'">'.e($entry['primaryText']).'</a>'
+                                : e($entry['primaryText']);
+                            $secondaryHtml = $entry['secondaryText'] !== ''
+                                ? ($entry['secondaryUrl']
+                                    ? '<a href="'.e($entry['secondaryUrl']).'">'.e($entry['secondaryText']).'</a>'
+                                    : e($entry['secondaryText']))
+                                : '';
+                            $descHtml = $entry['description'] !== ''
+                                ? '<div class="rich-html">'.$entry['description'].'</div>'
+                                : '';
+
+                            if ($layout === 'right-aligned') {
+                                echo '<article class="entry"><div class="entry-row-top"><div class="entry-body">';
+                                echo '<span class="entry-title">'.$primaryHtml.'</span>';
+                                if ($secondaryHtml !== '') {
+                                    echo '<span class="entry-org">, '.$secondaryHtml.'</span>';
                                 }
                                 echo '</div>';
-                            }
-                            echo '<div class="entry-body"><div class="entry-header">';
-                            $displayTitle = $entry['title'] !== '' ? $entry['title'] : ($entry['organization'] !== '' ? $entry['organization'] : 'Untitled');
-                            echo '<span class="entry-title">'.e($displayTitle).'</span>';
-                            if ($entry['organization'] !== '' && $entry['title'] !== '') {
-                                echo '<span class="entry-org">, ';
-                                if ($entry['url']) {
-                                    echo '<a href="'.e($entry['url']).'">'.e($entry['organization']).'</a>';
-                                } else {
-                                    echo e($entry['organization']);
+                                if ($entry['hasDateColumn']) {
+                                    echo '<div class="entry-meta-right">';
+                                    if ($entry['dates'] !== '') {
+                                        echo '<div>'.e($entry['dates']).'</div>';
+                                    }
+                                    if ($entry['location'] !== '') {
+                                        echo '<div class="entry-location">'.e($entry['location']).'</div>';
+                                    }
+                                    echo '</div>';
                                 }
-                                echo '</span>';
+                                echo '</div>'.$descHtml.'</article>';
+                            } elseif ($layout === 'two-row') {
+                                echo '<article class="entry"><div class="entry-row">';
+                                echo '<span class="entry-title">'.$primaryHtml.'</span>';
+                                if ($entry['dates'] !== '') {
+                                    echo '<span class="entry-meta-right">'.e($entry['dates']).'</span>';
+                                }
+                                echo '</div>';
+                                if ($secondaryHtml !== '' || $entry['location'] !== '') {
+                                    echo '<div class="entry-row">';
+                                    echo '<span class="entry-org">'.$secondaryHtml.'</span>';
+                                    if ($entry['location'] !== '') {
+                                        echo '<span class="entry-meta-right entry-location">'.e($entry['location']).'</span>';
+                                    }
+                                    echo '</div>';
+                                }
+                                echo $descHtml.'</article>';
+                            } elseif ($layout === 'stacked') {
+                                $metaLine = implode(' · ', array_filter([$entry['dates'], $entry['location']], fn (string $p): bool => $p !== ''));
+                                echo '<article class="entry"><div class="entry-header">';
+                                echo '<span class="entry-title">'.$primaryHtml.'</span>';
+                                if ($secondaryHtml !== '') {
+                                    echo '<span class="entry-org">, '.$secondaryHtml.'</span>';
+                                }
+                                echo '</div>';
+                                if ($metaLine !== '') {
+                                    echo '<div class="entry-meta-inline">'.e($metaLine).'</div>';
+                                }
+                                echo $descHtml.'</article>';
+                            } else {
+                                $class = $entry['hasDateColumn'] ? 'entry with-dates' : 'entry';
+                                echo '<article class="'.$class.'">';
+                                if ($entry['hasDateColumn']) {
+                                    echo '<div class="entry-dates">';
+                                    if ($entry['dates'] !== '') {
+                                        echo '<div>'.e($entry['dates']).'</div>';
+                                    }
+                                    if ($entry['location'] !== '') {
+                                        echo '<div class="entry-location">'.e($entry['location']).'</div>';
+                                    }
+                                    echo '</div>';
+                                }
+                                echo '<div class="entry-body"><div class="entry-header">';
+                                echo '<span class="entry-title">'.$primaryHtml.'</span>';
+                                if ($secondaryHtml !== '') {
+                                    echo '<span class="entry-org">, '.$secondaryHtml.'</span>';
+                                }
+                                echo '</div>'.$descHtml.'</div></article>';
                             }
-                            echo '</div>';
-                            if ($entry['description'] !== '') {
-                                echo '<div class="rich-html">'.$entry['description'].'</div>';
-                            }
-                            echo '</div></article>';
                         }
                         echo '</div>';
                     }

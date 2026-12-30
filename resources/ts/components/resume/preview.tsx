@@ -1,7 +1,13 @@
 import { ResumeSectionType } from '@/enums/resume-section-type';
 import type { ResumeSectionTypeValue } from '@/enums/resume-section-type';
 import { ResumeTemplateKey } from '@/enums/resume-template-key';
-import type { ResumeDocument, ResumeSection, Wording } from '@/types/resume';
+import type {
+    EntryHeaderOrder,
+    EntryLayout,
+    ResumeDocument,
+    ResumeSection,
+    Wording,
+} from '@/types/resume';
 import { getPersonalDetailMeta } from '@/utils/personal-details-meta';
 import {
     defaultMarginMm,
@@ -44,6 +50,38 @@ const CONTACT_ALIGN_CLASS: Record<'left' | 'center' | 'right', string> = {
     left: 'mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9em] text-neutral-700',
     center: 'mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.9em] text-neutral-700',
     right: 'mt-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[0.9em] text-neutral-700',
+};
+
+const resolveEntryParts = (
+    title: string,
+    organization: string,
+    url: string | null,
+    order: EntryHeaderOrder,
+) => {
+    if (order === 'org-first' && organization) {
+        return {
+            primaryText: organization,
+            primaryUrl: url,
+            secondaryText: title,
+            secondaryUrl: null as string | null,
+        };
+    }
+
+    if (title) {
+        return {
+            primaryText: title,
+            primaryUrl: null as string | null,
+            secondaryText: organization,
+            secondaryUrl: url,
+        };
+    }
+
+    return {
+        primaryText: organization || 'Untitled',
+        primaryUrl: organization ? url : null,
+        secondaryText: '',
+        secondaryUrl: null as string | null,
+    };
 };
 
 export const Preview = ({ resume, paperId = 'resume-paper' }: PreviewProps) => {
@@ -125,6 +163,12 @@ export const Preview = ({ resume, paperId = 'resume-paper' }: PreviewProps) => {
             (section.style.headingAlign as 'left' | 'center' | 'right') ||
             'left';
         const isGridSection = GRID_SECTION_TYPES.includes(section.type);
+        const entryLayout: EntryLayout =
+            section.style.entryLayout ?? theme.entryLayout ?? 'left-column';
+        const headerOrder: EntryHeaderOrder =
+            section.style.entryHeaderOrder ??
+            theme.entryHeaderOrder ??
+            'title-first';
 
         return (
             <section
@@ -201,6 +245,134 @@ export const Preview = ({ resume, paperId = 'resume-paper' }: PreviewProps) => {
                             const hasDateColumn = Boolean(
                                 dates || text?.location,
                             );
+                            const parts = resolveEntryParts(
+                                text?.title ?? '',
+                                text?.organization ?? '',
+                                entry.url,
+                                headerOrder,
+                            );
+                            const primaryNode = parts.primaryUrl ? (
+                                <a
+                                    href={parts.primaryUrl}
+                                    className="underline"
+                                >
+                                    {parts.primaryText}
+                                </a>
+                            ) : (
+                                parts.primaryText
+                            );
+                            const secondaryNode = parts.secondaryUrl ? (
+                                <a
+                                    href={parts.secondaryUrl}
+                                    className="underline"
+                                >
+                                    {parts.secondaryText}
+                                </a>
+                            ) : (
+                                parts.secondaryText
+                            );
+                            const descriptionNode =
+                                text?.description &&
+                                stripHtml(text.description) ? (
+                                    <div
+                                        className="resume-rich-html mt-1 text-neutral-800"
+                                        dangerouslySetInnerHTML={{
+                                            __html: text.description,
+                                        }}
+                                    />
+                                ) : null;
+
+                            if (entryLayout === 'right-aligned') {
+                                return (
+                                    <article key={entry.id} className="block">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className="min-w-0 flex-1">
+                                                <span className="font-bold text-neutral-900">
+                                                    {primaryNode}
+                                                </span>
+                                                {parts.secondaryText ? (
+                                                    <span className="text-neutral-800 italic">
+                                                        , {secondaryNode}
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                            {hasDateColumn ? (
+                                                <div className="shrink-0 text-right text-neutral-700">
+                                                    {dates ? (
+                                                        <div>{dates}</div>
+                                                    ) : null}
+                                                    {text?.location ? (
+                                                        <div className="text-neutral-600">
+                                                            {text.location}
+                                                        </div>
+                                                    ) : null}
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                        {descriptionNode}
+                                    </article>
+                                );
+                            }
+
+                            if (entryLayout === 'two-row') {
+                                return (
+                                    <article key={entry.id} className="block">
+                                        <div className="flex items-baseline justify-between gap-4">
+                                            <span className="min-w-0 font-bold text-neutral-900">
+                                                {primaryNode}
+                                            </span>
+                                            {dates ? (
+                                                <span className="shrink-0 text-right text-neutral-700">
+                                                    {dates}
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        {parts.secondaryText ||
+                                        text?.location ? (
+                                            <div className="flex items-baseline justify-between gap-4">
+                                                <span className="min-w-0 text-neutral-800 italic">
+                                                    {parts.secondaryText
+                                                        ? secondaryNode
+                                                        : null}
+                                                </span>
+                                                {text?.location ? (
+                                                    <span className="shrink-0 text-right text-neutral-600">
+                                                        {text.location}
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                        ) : null}
+                                        {descriptionNode}
+                                    </article>
+                                );
+                            }
+
+                            if (entryLayout === 'stacked') {
+                                const metaLine = [dates, text?.location]
+                                    .filter(Boolean)
+                                    .join(' · ');
+
+                                return (
+                                    <article key={entry.id} className="block">
+                                        <div className="flex flex-wrap items-baseline gap-x-2">
+                                            <span className="font-bold text-neutral-900">
+                                                {primaryNode}
+                                            </span>
+                                            {parts.secondaryText ? (
+                                                <span className="text-neutral-800 italic">
+                                                    , {secondaryNode}
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        {metaLine ? (
+                                            <div className="text-neutral-600">
+                                                {metaLine}
+                                            </div>
+                                        ) : null}
+                                        {descriptionNode}
+                                    </article>
+                                );
+                            }
 
                             return (
                                 <article
@@ -225,37 +397,15 @@ export const Preview = ({ resume, paperId = 'resume-paper' }: PreviewProps) => {
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-baseline gap-x-2">
                                             <span className="font-bold text-neutral-900">
-                                                {text?.title ||
-                                                    text?.organization ||
-                                                    'Untitled'}
+                                                {primaryNode}
                                             </span>
-                                            {text?.organization &&
-                                            text.title ? (
+                                            {parts.secondaryText ? (
                                                 <span className="text-neutral-800 italic">
-                                                    ,{' '}
-                                                    {entry.url ? (
-                                                        <a
-                                                            href={entry.url}
-                                                            className="underline"
-                                                        >
-                                                            {text.organization}
-                                                        </a>
-                                                    ) : (
-                                                        text.organization
-                                                    )}
+                                                    , {secondaryNode}
                                                 </span>
                                             ) : null}
                                         </div>
-
-                                        {text?.description &&
-                                        stripHtml(text.description) ? (
-                                            <div
-                                                className="resume-rich-html mt-1 text-neutral-800"
-                                                dangerouslySetInnerHTML={{
-                                                    __html: text.description,
-                                                }}
-                                            />
-                                        ) : null}
+                                        {descriptionNode}
                                     </div>
                                 </article>
                             );

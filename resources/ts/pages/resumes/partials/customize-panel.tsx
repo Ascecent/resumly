@@ -3,7 +3,12 @@ import { useState } from 'react';
 import { ResumeTemplateKey } from '@/enums/resume-template-key';
 import type { ResumeTemplateKeyValue } from '@/enums/resume-template-key';
 import { SteppedSliderRow } from '@/pages/resumes/partials/stepped-slider-row';
-import type { ResumeDocument, Theme } from '@/types/resume';
+import type {
+    EntryHeaderOrder,
+    EntryLayout,
+    ResumeDocument,
+    Theme,
+} from '@/types/resume';
 import {
     RESUME_FONT_GROUPS,
     resolveResumeFontFamily,
@@ -31,11 +36,27 @@ const ACCENT_SWATCHES = [
 
 const NAV_ITEMS = [
     { id: 'customize-templates', label: 'Templates' },
+    { id: 'customize-entry-layout', label: 'Entry Layout' },
     { id: 'customize-font-size', label: 'Font Size' },
     { id: 'customize-spacing', label: 'Spacing' },
     { id: 'customize-font', label: 'Font' },
     { id: 'customize-colors', label: 'Colors' },
     { id: 'customize-document', label: 'Document' },
+];
+
+const ENTRY_LAYOUT_OPTIONS: Array<{ value: EntryLayout; label: string }> = [
+    { value: 'left-column', label: 'Left column' },
+    { value: 'right-aligned', label: 'Right aligned' },
+    { value: 'two-row', label: 'Classic (2 rows)' },
+    { value: 'stacked', label: 'Stacked' },
+];
+
+const HEADER_ORDER_OPTIONS: Array<{
+    value: EntryHeaderOrder;
+    label: string;
+}> = [
+    { value: 'title-first', label: 'Title first' },
+    { value: 'org-first', label: 'Organization first' },
 ];
 
 const DATE_FORMAT_OPTIONS = [
@@ -60,6 +81,9 @@ export const CustomizePanel = ({
     const entryGap = theme.entryGap ?? 12;
     const marginX = theme.marginX ?? 12;
     const marginY = theme.marginY ?? 12;
+    const entryLayout: EntryLayout = theme.entryLayout ?? 'left-column';
+    const entryHeaderOrder: EntryHeaderOrder =
+        theme.entryHeaderOrder ?? 'title-first';
 
     const sidebarTemplate = resume.templates.find(
         (item) => item.key === ResumeTemplateKey.SIDEBAR,
@@ -230,6 +254,129 @@ export const CustomizePanel = ({
                                 {sidebarTemplate.note}
                             </Alert>
                         ) : null}
+                    </CardContent>
+                </Card>
+
+                <Card
+                    id="customize-entry-layout"
+                    className="rounded-2xl! bg-white! shadow-xs! ring-1 ring-black/6"
+                >
+                    <CardContent className="flex flex-col gap-4 p-6!">
+                        <Box className="flex flex-col gap-1">
+                            <Typography
+                                variant="h6"
+                                className="text-xl! font-extrabold! tracking-tight! text-neutral-950!"
+                            >
+                                Entry Layout
+                            </Typography>
+                            <Typography className="text-xs! text-neutral-500!">
+                                Default arrangement for Experience, Education,
+                                and other dated sections. You can override this
+                                per section.
+                            </Typography>
+                        </Box>
+
+                        <Box className="grid grid-cols-2 gap-4">
+                            {ENTRY_LAYOUT_OPTIONS.map((option) => {
+                                const selected = entryLayout === option.value;
+
+                                return (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() =>
+                                            onChangeTheme({
+                                                entryLayout: option.value,
+                                            })
+                                        }
+                                        className={
+                                            selected
+                                                ? 'flex cursor-pointer flex-col gap-2 rounded-xl border-2 border-[#0f766e] bg-[#f0fdfa] p-4 text-left transition-all'
+                                                : 'flex cursor-pointer flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-neutral-400'
+                                        }
+                                    >
+                                        <Box className="flex h-12 w-full flex-col justify-center gap-1 rounded-lg bg-[#f1f5f9] p-2">
+                                            {option.value === 'left-column' ? (
+                                                <Box className="grid grid-cols-[28%_1fr] gap-2">
+                                                    <Box className="flex flex-col gap-1">
+                                                        <Box className="h-1.5 w-full rounded-full bg-neutral-400" />
+                                                        <Box className="h-1 w-3/4 rounded-full bg-neutral-300" />
+                                                    </Box>
+                                                    <Box className="flex flex-col gap-1">
+                                                        <Box className="h-1.5 w-4/5 rounded-full bg-neutral-700" />
+                                                        <Box className="h-1 w-full rounded-full bg-neutral-300" />
+                                                        <Box className="h-1 w-2/3 rounded-full bg-neutral-300" />
+                                                    </Box>
+                                                </Box>
+                                            ) : null}
+
+                                            {option.value ===
+                                            'right-aligned' ? (
+                                                <Box className="flex flex-col gap-1">
+                                                    <Box className="flex items-start justify-between gap-2">
+                                                        <Box className="h-1.5 w-1/2 rounded-full bg-neutral-700" />
+                                                        <Box className="flex w-1/3 flex-col items-end gap-1">
+                                                            <Box className="h-1.5 w-full rounded-full bg-neutral-400" />
+                                                            <Box className="h-1 w-3/4 rounded-full bg-neutral-300" />
+                                                        </Box>
+                                                    </Box>
+                                                    <Box className="h-1 w-4/5 rounded-full bg-neutral-300" />
+                                                </Box>
+                                            ) : null}
+
+                                            {option.value === 'two-row' ? (
+                                                <Box className="flex flex-col gap-1">
+                                                    <Box className="flex items-center justify-between gap-2">
+                                                        <Box className="h-1.5 w-1/2 rounded-full bg-neutral-700" />
+                                                        <Box className="h-1.5 w-1/4 rounded-full bg-neutral-400" />
+                                                    </Box>
+                                                    <Box className="flex items-center justify-between gap-2">
+                                                        <Box className="h-1 w-2/5 rounded-full bg-neutral-500" />
+                                                        <Box className="h-1 w-1/5 rounded-full bg-neutral-300" />
+                                                    </Box>
+                                                    <Box className="h-1 w-4/5 rounded-full bg-neutral-300" />
+                                                </Box>
+                                            ) : null}
+
+                                            {option.value === 'stacked' ? (
+                                                <Box className="flex flex-col gap-1">
+                                                    <Box className="h-1.5 w-3/5 rounded-full bg-neutral-700" />
+                                                    <Box className="h-1 w-1/2 rounded-full bg-neutral-400" />
+                                                    <Box className="h-1 w-4/5 rounded-full bg-neutral-300" />
+                                                </Box>
+                                            ) : null}
+                                        </Box>
+                                        <Typography className="text-sm! font-bold! text-neutral-950!">
+                                            {option.label}
+                                        </Typography>
+                                    </button>
+                                );
+                            })}
+                        </Box>
+
+                        <Box className="flex flex-col gap-2">
+                            <Typography className="text-sm! font-semibold! text-neutral-800!">
+                                Header Order
+                            </Typography>
+                            <Box className="flex gap-2">
+                                {HEADER_ORDER_OPTIONS.map((option) => (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() =>
+                                            onChangeTheme({
+                                                entryHeaderOrder: option.value,
+                                            })
+                                        }
+                                        className={pillClass(
+                                            entryHeaderOrder === option.value,
+                                        )}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </Box>
+                        </Box>
                     </CardContent>
                 </Card>
 

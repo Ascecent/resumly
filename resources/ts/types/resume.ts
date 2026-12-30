@@ -1,6 +1,14 @@
 import type { ResumeSectionTypeValue } from '@/enums/resume-section-type';
 import type { ResumeTemplateKeyValue } from '@/enums/resume-template-key';
 
+export type EntryLayout =
+    | 'left-column'
+    | 'right-aligned'
+    | 'two-row'
+    | 'stacked';
+
+export type EntryHeaderOrder = 'title-first' | 'org-first';
+
 export type Theme = {
     font: string;
     accent: string;
@@ -22,6 +30,8 @@ export type Theme = {
     headerAlign?: 'left' | 'center' | 'right';
     showPhoto?: boolean;
     showContactIcons?: boolean;
+    entryLayout?: EntryLayout;
+    entryHeaderOrder?: EntryHeaderOrder;
 };
 
 export type PersonalDetailType =
@@ -80,7 +90,12 @@ export type ResumeSection = {
     type: ResumeSectionTypeValue;
     position: number;
     visible: boolean;
-    style: { headingAlign?: string; columns?: number };
+    style: {
+        headingAlign?: string;
+        columns?: number;
+        entryLayout?: EntryLayout;
+        entryHeaderOrder?: EntryHeaderOrder;
+    };
     entries: SharedEntry[];
     translation: {
         heading: string;

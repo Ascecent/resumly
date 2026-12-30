@@ -30,6 +30,8 @@ import { RichText } from '@/components/resume/rich-text';
 import { ResumeSectionType } from '@/enums/resume-section-type';
 import { dayjs } from '@/lib/dayjs';
 import type {
+    EntryHeaderOrder,
+    EntryLayout,
     ResumeDocument,
     ResumeSection,
     SharedEntry,
@@ -72,6 +74,26 @@ const ALIGN_OPTIONS = [
     { value: 'center', icon: AlignCenter },
     { value: 'right', icon: AlignRight },
 ] as const;
+
+const SECTION_LAYOUT_OPTIONS: Array<{
+    value: EntryLayout | 'inherit';
+    label: string;
+}> = [
+    { value: 'inherit', label: 'Default' },
+    { value: 'left-column', label: 'Left col' },
+    { value: 'right-aligned', label: 'Right' },
+    { value: 'two-row', label: '2 rows' },
+    { value: 'stacked', label: 'Stacked' },
+];
+
+const SECTION_ORDER_OPTIONS: Array<{
+    value: EntryHeaderOrder | 'inherit';
+    label: string;
+}> = [
+    { value: 'inherit', label: 'Default' },
+    { value: 'title-first', label: 'Title first' },
+    { value: 'org-first', label: 'Org first' },
+];
 
 export const EntryEditor = ({
     resume,
@@ -270,6 +292,34 @@ export const EntryEditor = ({
 
     const headingAlign = section.style.headingAlign ?? 'left';
     const columns = section.style.columns ?? 4;
+    const sectionEntryLayout: EntryLayout | 'inherit' =
+        section.style.entryLayout ?? 'inherit';
+    const sectionHeaderOrder: EntryHeaderOrder | 'inherit' =
+        section.style.entryHeaderOrder ?? 'inherit';
+
+    const handleSelectSectionLayout = (value: EntryLayout | 'inherit') => {
+        const nextStyle = { ...section.style };
+
+        if (value === 'inherit') {
+            delete nextStyle.entryLayout;
+        } else {
+            nextStyle.entryLayout = value;
+        }
+
+        onSaveSection({ ...section, style: nextStyle });
+    };
+
+    const handleSelectSectionOrder = (value: EntryHeaderOrder | 'inherit') => {
+        const nextStyle = { ...section.style };
+
+        if (value === 'inherit') {
+            delete nextStyle.entryHeaderOrder;
+        } else {
+            nextStyle.entryHeaderOrder = value;
+        }
+
+        onSaveSection({ ...section, style: nextStyle });
+    };
 
     return (
         <Box className="flex flex-col gap-4">
@@ -668,6 +718,68 @@ export const EntryEditor = ({
                                     })}
                                 </Box>
                             </Box>
+
+                            {typeMeta?.usesDates ? (
+                                <>
+                                    <Box className="flex flex-col gap-2">
+                                        <Typography className="text-[15px]! font-medium! text-neutral-800!">
+                                            Entry layout
+                                        </Typography>
+                                        <Box className="flex flex-wrap items-center gap-2 rounded-xl bg-[#f1f5f9] p-1">
+                                            {SECTION_LAYOUT_OPTIONS.map(
+                                                (option) => (
+                                                    <button
+                                                        key={option.value}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleSelectSectionLayout(
+                                                                option.value,
+                                                            )
+                                                        }
+                                                        className={
+                                                            sectionEntryLayout ===
+                                                            option.value
+                                                                ? 'flex-1 cursor-pointer rounded-lg bg-white px-2 py-2 text-xs font-semibold text-neutral-900 shadow-2xs'
+                                                                : 'flex-1 cursor-pointer rounded-lg px-2 py-2 text-xs font-medium text-neutral-500 hover:text-neutral-800'
+                                                        }
+                                                    >
+                                                        {option.label}
+                                                    </button>
+                                                ),
+                                            )}
+                                        </Box>
+                                    </Box>
+
+                                    <Box className="flex flex-col gap-2">
+                                        <Typography className="text-[15px]! font-medium! text-neutral-800!">
+                                            Header order
+                                        </Typography>
+                                        <Box className="flex items-center gap-2 rounded-xl bg-[#f1f5f9] p-1">
+                                            {SECTION_ORDER_OPTIONS.map(
+                                                (option) => (
+                                                    <button
+                                                        key={option.value}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleSelectSectionOrder(
+                                                                option.value,
+                                                            )
+                                                        }
+                                                        className={
+                                                            sectionHeaderOrder ===
+                                                            option.value
+                                                                ? 'flex-1 cursor-pointer rounded-lg bg-white px-2 py-2 text-xs font-semibold text-neutral-900 shadow-2xs'
+                                                                : 'flex-1 cursor-pointer rounded-lg px-2 py-2 text-xs font-medium text-neutral-500 hover:text-neutral-800'
+                                                        }
+                                                    >
+                                                        {option.label}
+                                                    </button>
+                                                ),
+                                            )}
+                                        </Box>
+                                    </Box>
+                                </>
+                            ) : null}
 
                             {isGridSection ? (
                                 <Box className="flex items-center justify-between gap-4">

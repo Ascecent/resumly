@@ -113,6 +113,8 @@ class ResumePdfService
         $presentLabel = is_string($document['presentLabel'] ?? null) && $document['presentLabel'] !== ''
             ? $document['presentLabel']
             : 'Present';
+        $defaultEntryLayout = is_string($theme['entryLayout'] ?? null) ? $theme['entryLayout'] : 'left-column';
+        $defaultHeaderOrder = is_string($theme['entryHeaderOrder'] ?? null) ? $theme['entryHeaderOrder'] : 'title-first';
         $preparedSections = [];
 
         foreach ($allSections as $section) {
@@ -120,7 +122,13 @@ class ResumePdfService
                 continue;
             }
 
-            $prepared = $this->prepareSection($section, $dateFormat, $presentLabel);
+            $prepared = $this->prepareSection(
+                $section,
+                $dateFormat,
+                $presentLabel,
+                $defaultEntryLayout,
+                $defaultHeaderOrder,
+            );
 
             if ($prepared !== null) {
                 $preparedSections[] = $prepared;
@@ -267,13 +275,24 @@ class ResumePdfService
      * @param  array<string, mixed>  $section
      * @return array<string, mixed>|null
      */
-    private function prepareSection(array $section, string $dateFormat, string $presentLabel): ?array
-    {
+    private function prepareSection(
+        array $section,
+        string $dateFormat,
+        string $presentLabel,
+        string $defaultEntryLayout,
+        string $defaultHeaderOrder,
+    ): ?array {
         $type = (string) ($section['type'] ?? '');
         /** @var array<string, mixed> $translation */
         $translation = is_array($section['translation'] ?? null) ? $section['translation'] : [];
         /** @var array<string, mixed> $style */
         $style = is_array($section['style'] ?? null) ? $section['style'] : [];
+        $entryLayout = is_string($style['entryLayout'] ?? null) && $style['entryLayout'] !== ''
+            ? $style['entryLayout']
+            : $defaultEntryLayout;
+        $headerOrder = is_string($style['entryHeaderOrder'] ?? null) && $style['entryHeaderOrder'] !== ''
+            ? $style['entryHeaderOrder']
+            : $defaultHeaderOrder;
 
         if ($type === 'profile') {
             $body = (string) ($translation['body'] ?? '');
@@ -289,6 +308,7 @@ class ResumePdfService
                 'headingAlign' => (string) ($style['headingAlign'] ?? 'left'),
                 'columns' => 1,
                 'isGrid' => false,
+                'entryLayout' => $entryLayout,
                 'entries' => [],
             ];
         }
@@ -329,15 +349,37 @@ class ResumePdfService
                 ? $presentLabel
                 : $this->formatDate(isset($entry['endDate']) ? (string) $entry['endDate'] : null, $dateFormat);
             $dates = implode(' – ', array_filter([$start, $end], fn (string $part): bool => $part !== ''));
+            $url = isset($entry['url']) && is_string($entry['url']) && trim($entry['url']) !== '' ? trim($entry['url']) : null;
+
+            if ($headerOrder === 'org-first' && $organization !== '') {
+                $primaryText = $organization;
+                $primaryUrl = $url;
+                $secondaryText = $title;
+                $secondaryUrl = null;
+            } elseif ($title !== '') {
+                $primaryText = $title;
+                $primaryUrl = null;
+                $secondaryText = $organization;
+                $secondaryUrl = $url;
+            } else {
+                $primaryText = $organization !== '' ? $organization : 'Untitled';
+                $primaryUrl = $organization !== '' ? $url : null;
+                $secondaryText = '';
+                $secondaryUrl = null;
+            }
 
             $items[] = [
                 'title' => $title,
                 'organization' => $organization,
+                'primaryText' => $primaryText,
+                'primaryUrl' => $primaryUrl,
+                'secondaryText' => $secondaryText,
+                'secondaryUrl' => $secondaryUrl,
                 'location' => $location,
                 'description' => $hasDescription ? $description : '',
                 'dates' => $dates,
                 'hasDateColumn' => $dates !== '' || $location !== '',
-                'url' => isset($entry['url']) && is_string($entry['url']) && trim($entry['url']) !== '' ? trim($entry['url']) : null,
+                'url' => $url,
                 'level' => isset($entry['level']) && is_string($entry['level']) && trim($entry['level']) !== '' ? trim($entry['level']) : null,
             ];
         }
@@ -353,6 +395,7 @@ class ResumePdfService
             'headingAlign' => (string) ($style['headingAlign'] ?? 'left'),
             'columns' => max(1, min(4, (int) ($style['columns'] ?? 4))),
             'isGrid' => in_array($type, ['skills', 'languages', 'interests'], true),
+            'entryLayout' => $entryLayout,
             'entries' => $items,
         ];
     }

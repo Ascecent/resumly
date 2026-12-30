@@ -3,6 +3,7 @@ import { Avatar, Box, Button, Typography } from '@mui/material';
 import { FileText, LogOut, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
+import { ResumlyIcon } from '@/components/icons/resumly-icon';
 import { ResumeCard } from '@/pages/resumes/partials/resume-card';
 import type { ResumeListItem } from '@/types/resume';
 
@@ -42,9 +43,7 @@ export default function Page({ resumes }: PageProps) {
                 >
                     <Box className="flex flex-col gap-6">
                         <Box className="flex items-center gap-2 px-2 pt-2">
-                            <Box className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-[#0d9488] to-[#0284c7] text-base font-bold text-white shadow-xs">
-                                R
-                            </Box>
+                            <ResumlyIcon size={36} className="shrink-0" />
                             <Typography className="text-xl! font-bold! tracking-tight! text-neutral-950!">
                                 Resumly
                             </Typography>
@@ -58,7 +57,7 @@ export default function Page({ resumes }: PageProps) {
                         </Box>
                     </Box>
 
-                    <Box className="flex flex-col gap-2 border-t border-black/8 pt-4">
+                    <Box className="flex flex-col gap-4 border-t border-black/8 pt-4">
                         {user ? (
                             <Box className="flex items-center gap-2 px-2">
                                 <Avatar
@@ -80,12 +79,11 @@ export default function Page({ resumes }: PageProps) {
                         ) : null}
 
                         <Button
-                            variant="text"
+                            variant="outlined"
                             color="inherit"
                             fullWidth
                             onClick={handleLogout}
                             startIcon={<LogOut size={18} />}
-                            className="justify-start! rounded-xl! px-2! text-[15px]! text-neutral-800!"
                         >
                             Sign out
                         </Button>

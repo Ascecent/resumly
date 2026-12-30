@@ -48,7 +48,7 @@ ENV APP_ENV=production \
 
 # Install required PHP extensions (build deps are cleaned automatically)
 RUN install-php-extensions \
-    pdo_pgsql \
+    pdo_mysql \
     intl \
     opcache \
     pcntl \

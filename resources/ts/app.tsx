@@ -5,7 +5,7 @@ import { StrictMode } from 'react';
 import { Toaster } from 'sonner';
 import { MUIThemeProvider } from '@/theme/provider';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Resumly';
 
 const queryClient = new QueryClient();
 
@@ -43,7 +43,7 @@ void createInertiaApp({
                 <MUIThemeProvider>
                     <QueryClientProvider client={queryClient}>
                         {app}
-                        <Toaster position="top-center" richColors />
+                        <Toaster position="bottom-center" richColors />
                     </QueryClientProvider>
                 </MUIThemeProvider>
             </StrictMode>

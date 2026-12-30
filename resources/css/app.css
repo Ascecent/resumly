@@ -10,3 +10,106 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 }
+
+.resume-rich-html p {
+    margin: 0 0 0.25rem;
+}
+
+.resume-rich-html p:last-child {
+    margin-bottom: 0;
+}
+
+.resume-rich-html ul {
+    list-style-type: disc;
+    padding-left: 1.15rem;
+    margin: 0.2rem 0;
+}
+
+.resume-rich-html ol {
+    list-style-type: decimal;
+    padding-left: 1.15rem;
+    margin: 0.2rem 0;
+}
+
+.resume-rich-html li {
+    margin-bottom: 0.15rem;
+}
+
+.resume-rich-html a {
+    text-decoration: underline;
+}
+
+.resume-tiptap .ProseMirror {
+    min-height: 8.5rem;
+    outline: none;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+.resume-tiptap .ProseMirror ul {
+    list-style-type: disc;
+    padding-left: 1.25rem;
+    margin: 0.25rem 0;
+}
+
+.resume-tiptap .ProseMirror ol {
+    list-style-type: decimal;
+    padding-left: 1.25rem;
+    margin: 0.25rem 0;
+}
+
+.resume-tiptap .ProseMirror p {
+    margin: 0 0 0.35rem;
+}
+
+.resume-tiptap .ProseMirror p:last-child {
+    margin-bottom: 0;
+}
+
+.resume-tiptap .ProseMirror a {
+    color: #db2777;
+    text-decoration: underline;
+}
+
+@page {
+    margin: 0;
+}
+
+@media print {
+    html,
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #resume-paper,
+    #resume-paper * {
+        visibility: visible;
+    }
+
+    .resume-scale-frame,
+    .resume-scale-wrapper {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    #resume-paper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100% !important;
+        min-height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+}

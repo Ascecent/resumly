@@ -7,12 +7,12 @@ namespace App\Enums\Concerns;
 trait EnumToArray
 {
     /**
-     * @return list<string|int>
+     * @return list<string>
      */
     public static function toArray(): array
     {
         return array_map(
-            static fn (self $instance): string|int => $instance->value,
+            static fn (self $instance): string => (string) $instance->value,
             self::cases(),
         );
     }

@@ -7,7 +7,6 @@
 /public/storage
 /resources/ts/actions
 /resources/ts/routes
-/resources/ts/wayfinder
 /storage/*.key
 /storage/pail
 /vendor

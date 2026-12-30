@@ -1,0 +1,334 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\Resume;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+class ResumePdfService
+{
+    /**
+     * @return array{bytes: string, filename: string}
+     */
+    public function render(Resume $resume, ?string $locale = null): array
+    {
+        $document = app(ResumeDocumentService::class)->build($resume, $locale);
+        $html = view('resumes.pdf', $this->buildViewData($resume, $document))->render();
+        $bytes = $this->renderHtmlToPdf($html);
+
+        $slug = Str::slug((string) ($document['title'] ?? 'resume')) ?: 'resume';
+        $activeLocale = (string) ($document['activeLocale'] ?? $resume->master_locale);
+
+        return [
+            'bytes' => $bytes,
+            'filename' => sprintf('%s-%s.pdf', $slug, $activeLocale),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $document
+     * @return array<string, mixed>
+     */
+    private function buildViewData(Resume $resume, array $document): array
+    {
+        /** @var array<string, mixed> $theme */
+        $theme = is_array($document['theme'] ?? null) ? $document['theme'] : [];
+        $spacing = (string) ($theme['spacing'] ?? 'normal');
+        $margin = (string) ($theme['margin'] ?? 'normal');
+
+        $basePt = (float) ($theme['baseFontSize'] ?? ($spacing === 'compact' ? 9.5 : 10));
+        $namePt = $basePt + (float) ($theme['nameFontOffset'] ?? 8);
+        $headlinePt = $basePt + (float) ($theme['headlineFontOffset'] ?? 3.5);
+        $headingPt = $basePt + (float) ($theme['headingFontOffset'] ?? 1.5);
+        $lineHeight = (float) ($theme['lineHeight'] ?? ($spacing === 'compact' ? 1.25 : 1.38));
+        $entryGap = (int) ($theme['entryGap'] ?? ($spacing === 'compact' ? 8 : 12));
+        $defaultMargin = $margin === 'compact' ? 10 : ($margin === 'wide' ? 18 : 13);
+        $marginX = (int) ($theme['marginX'] ?? $defaultMargin);
+        $marginY = (int) ($theme['marginY'] ?? $defaultMargin);
+        $pageSize = ($theme['pageSize'] ?? 'a4') === 'letter' ? 'letter' : 'A4';
+        $dateFormat = (string) ($theme['dateFormat'] ?? 'MM/YYYY');
+        $accent = (string) ($theme['accent'] ?? '#1f2937');
+        $font = ! empty($theme['serif'])
+            ? 'Georgia, serif'
+            : (string) ($theme['font'] ?? 'Instrument Sans');
+        $headerAlign = (string) ($theme['headerAlign'] ?? 'left');
+        $showContactIcons = (bool) ($theme['showContactIcons'] ?? true);
+        $isSidebar = ($theme['columns'] ?? 'single') === 'sidebar';
+
+        $photoDataUri = $this->photoDataUri($resume);
+        $showPhoto = $photoDataUri !== null
+            && (bool) ($theme['showPhoto'] ?? (($document['templateKey'] ?? '') !== 'classic'));
+
+        /** @var list<array{type: string, value: string, url: string|null}> $rawDetails */
+        $rawDetails = is_array($document['personalDetails'] ?? null) ? $document['personalDetails'] : [];
+        $contactItems = [];
+
+        foreach ($rawDetails as $detail) {
+            $value = trim($detail['value']);
+
+            if ($value === '') {
+                continue;
+            }
+
+            $url = $detail['url'] !== null && trim($detail['url']) !== ''
+                ? trim($detail['url'])
+                : (preg_match('/^https?:\/\//i', $value) === 1 ? $value : null);
+
+            $contactItems[] = [
+                'type' => $detail['type'],
+                'value' => $value,
+                'href' => $url,
+            ];
+        }
+
+        /** @var list<array<string, mixed>> $allSections */
+        $allSections = is_array($document['sections'] ?? null) ? $document['sections'] : [];
+        $preparedSections = [];
+
+        foreach ($allSections as $section) {
+            if (empty($section['visible'])) {
+                continue;
+            }
+
+            $prepared = $this->prepareSection($section, $dateFormat);
+
+            if ($prepared !== null) {
+                $preparedSections[] = $prepared;
+            }
+        }
+
+        $sideTypes = ['profile', 'skills', 'languages', 'interests'];
+        $sideSections = $isSidebar
+            ? array_values(array_filter($preparedSections, fn (array $s): bool => in_array($s['type'], $sideTypes, true)))
+            : [];
+        $mainSections = $isSidebar
+            ? array_values(array_filter($preparedSections, fn (array $s): bool => ! in_array($s['type'], $sideTypes, true)))
+            : $preparedSections;
+
+        return [
+            'title' => (string) ($document['title'] ?? 'Resume'),
+            'fullName' => (string) ($document['fullName'] ?? ''),
+            'headline' => (string) ($document['headline'] ?? ''),
+            'pageSize' => $pageSize,
+            'basePt' => $basePt,
+            'namePt' => $namePt,
+            'headlinePt' => $headlinePt,
+            'headingPt' => $headingPt,
+            'lineHeight' => $lineHeight,
+            'entryGap' => $entryGap,
+            'marginX' => $marginX,
+            'marginY' => $marginY,
+            'accent' => $accent,
+            'fontFamily' => $font,
+            'headerAlign' => $headerAlign,
+            'showPhoto' => $showPhoto,
+            'photoDataUri' => $photoDataUri,
+            'showContactIcons' => $showContactIcons,
+            'contactItems' => $contactItems,
+            'isSidebar' => $isSidebar,
+            'sideSections' => $sideSections,
+            'mainSections' => $mainSections,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $section
+     * @return array<string, mixed>|null
+     */
+    private function prepareSection(array $section, string $dateFormat): ?array
+    {
+        $type = (string) ($section['type'] ?? '');
+        /** @var array<string, mixed> $translation */
+        $translation = is_array($section['translation'] ?? null) ? $section['translation'] : [];
+        /** @var array<string, mixed> $style */
+        $style = is_array($section['style'] ?? null) ? $section['style'] : [];
+
+        if ($type === 'profile') {
+            $body = (string) ($translation['body'] ?? '');
+
+            if (trim(strip_tags($body)) === '') {
+                return null;
+            }
+
+            return [
+                'type' => 'profile',
+                'heading' => (string) ($translation['heading'] ?? ''),
+                'body' => $body,
+                'headingAlign' => (string) ($style['headingAlign'] ?? 'left'),
+                'columns' => 1,
+                'isGrid' => false,
+                'entries' => [],
+            ];
+        }
+
+        /** @var list<array<string, mixed>> $entries */
+        $entries = is_array($section['entries'] ?? null) ? $section['entries'] : [];
+        /** @var list<array<string, mixed>> $wordingList */
+        $wordingList = is_array($translation['entries'] ?? null) ? $translation['entries'] : [];
+        $wordingById = [];
+
+        foreach ($wordingList as $word) {
+            if (isset($word['id'])) {
+                $wordingById[(string) $word['id']] = $word;
+            }
+        }
+
+        $items = [];
+
+        foreach ($entries as $entry) {
+            if (empty($entry['visible'])) {
+                continue;
+            }
+
+            $id = (string) ($entry['id'] ?? '');
+            $text = $wordingById[$id] ?? [];
+            $title = trim((string) ($text['title'] ?? ''));
+            $organization = trim((string) ($text['organization'] ?? ''));
+            $location = trim((string) ($text['location'] ?? ''));
+            $description = (string) ($text['description'] ?? '');
+            $hasDescription = trim(strip_tags($description)) !== '';
+
+            if ($title === '' && $organization === '' && ! $hasDescription) {
+                continue;
+            }
+
+            $start = $this->formatDate(isset($entry['startDate']) ? (string) $entry['startDate'] : null, $dateFormat);
+            $end = ! empty($entry['isCurrent'])
+                ? 'Present'
+                : $this->formatDate(isset($entry['endDate']) ? (string) $entry['endDate'] : null, $dateFormat);
+            $dates = implode(' – ', array_filter([$start, $end], fn (string $part): bool => $part !== ''));
+
+            $items[] = [
+                'title' => $title,
+                'organization' => $organization,
+                'location' => $location,
+                'description' => $hasDescription ? $description : '',
+                'dates' => $dates,
+                'hasDateColumn' => $dates !== '' || $location !== '',
+                'url' => isset($entry['url']) && is_string($entry['url']) && trim($entry['url']) !== '' ? trim($entry['url']) : null,
+                'level' => isset($entry['level']) && is_string($entry['level']) && trim($entry['level']) !== '' ? trim($entry['level']) : null,
+            ];
+        }
+
+        if ($items === []) {
+            return null;
+        }
+
+        return [
+            'type' => $type,
+            'heading' => (string) ($translation['heading'] ?? ''),
+            'body' => '',
+            'headingAlign' => (string) ($style['headingAlign'] ?? 'left'),
+            'columns' => max(1, min(4, (int) ($style['columns'] ?? 4))),
+            'isGrid' => in_array($type, ['skills', 'languages', 'interests'], true),
+            'entries' => $items,
+        ];
+    }
+
+    private function formatDate(?string $value, string $pattern): string
+    {
+        if ($value === null || trim($value) === '') {
+            return '';
+        }
+
+        try {
+            $normalized = strlen($value) === 7 ? $value.'-01' : $value;
+            $date = Carbon::parse($normalized);
+        } catch (\Throwable) {
+            return $value;
+        }
+
+        return match ($pattern) {
+            'MMM YYYY' => $date->format('M Y'),
+            'YYYY' => $date->format('Y'),
+            default => $date->format('m/Y'),
+        };
+    }
+
+    private function photoDataUri(Resume $resume): ?string
+    {
+        if (! $resume->photo_path) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($resume->photo_path)) {
+            return null;
+        }
+
+        $contents = $disk->get($resume->photo_path);
+
+        if ($contents === null) {
+            return null;
+        }
+
+        $mime = $disk->mimeType($resume->photo_path) ?: 'image/jpeg';
+
+        return 'data:'.$mime.';base64,'.base64_encode($contents);
+    }
+
+    private function renderHtmlToPdf(string $html): string
+    {
+        $binary = $this->resolveChromeBinary();
+        $dir = storage_path('app/private/pdf-tmp');
+        File::ensureDirectoryExists($dir);
+
+        $token = (string) Str::ulid();
+        $htmlPath = $dir.DIRECTORY_SEPARATOR.$token.'.html';
+        $pdfPath = $dir.DIRECTORY_SEPARATOR.$token.'.pdf';
+
+        File::put($htmlPath, $html);
+
+        try {
+            $result = Process::timeout(30)->run([
+                $binary,
+                '--headless=new',
+                '--disable-gpu',
+                '--no-sandbox',
+                '--disable-dev-shm-usage',
+                '--no-pdf-header-footer',
+                '--print-to-pdf='.$pdfPath,
+                'file://'.$htmlPath,
+            ]);
+
+            if ($result->failed() || ! File::exists($pdfPath)) {
+                throw new RuntimeException(
+                    'Failed to generate PDF: '.trim($result->errorOutput() ?: $result->output()),
+                );
+            }
+
+            return File::get($pdfPath);
+        } finally {
+            File::delete([$htmlPath, $pdfPath]);
+        }
+    }
+
+    private function resolveChromeBinary(): string
+    {
+        $configured = config('services.pdf.chrome_binary');
+
+        if (is_string($configured) && trim($configured) !== '') {
+            return trim($configured);
+        }
+
+        foreach (['google-chrome', 'chromium', 'chromium-browser'] as $candidate) {
+            $found = trim(Process::run(['which', $candidate])->output());
+
+            if ($found !== '') {
+                return $found;
+            }
+        }
+
+        throw new RuntimeException(
+            'Chrome/Chromium binary not found. Set CHROME_BINARY in .env to enable PDF downloads.',
+        );
+    }
+}

@@ -1,14 +1,14 @@
 export type User = {
-    id: number;
+    id: string;
+    google_id: string;
     name: string;
     email: string;
-    avatar?: string;
-    email_verified_at: string | null;
+    avatar: string | null;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
 };

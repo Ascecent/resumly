@@ -1,5 +1,4 @@
 import inertia from '@inertiajs/vite';
-import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
@@ -20,10 +19,6 @@ export default defineConfig({
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
-        wayfinder({
-            formVariants: true,
-            path: 'resources/ts',
-        }),
     ]),
     resolve: {
         alias: {
@@ -51,7 +46,6 @@ export default defineConfig({
             'tailwind.config.js',
             'resources/ts/actions/**',
             'resources/ts/routes/**',
-            'resources/ts/wayfinder/**',
         ],
         options: {
             denyWarnings: true,
@@ -68,7 +62,6 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
-            'resources/ts/wayfinder/**',
             'resources/views/mail/*',
         ],
         sortTailwindcss: {

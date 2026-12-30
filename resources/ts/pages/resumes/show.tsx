@@ -49,6 +49,7 @@ interface PendingSave {
     timer: number;
     target: PendingSaveTarget;
     body: Record<string, unknown>;
+    token: number;
 }
 
 interface TranslationActivity {
@@ -109,8 +110,26 @@ export default function Page({ resume: initial }: PageProps) {
 
     const pendingRef = useRef<Map<string, PendingSave>>(new Map());
     const generationRef = useRef<Map<string, number>>(new Map());
+    const inFlightRef = useRef<Map<string, Promise<void>>>(new Map());
+    const resumeRef = useRef<ResumeDocument>(initial);
+
+    const applyResume = (
+        nextOrUpdater:
+            | ResumeDocument
+            | ((current: ResumeDocument) => ResumeDocument),
+    ): ResumeDocument => {
+        const next =
+            typeof nextOrUpdater === 'function'
+                ? nextOrUpdater(resumeRef.current)
+                : nextOrUpdater;
+        resumeRef.current = next;
+        setResume(next);
+
+        return next;
+    };
 
     useEffect(() => {
+        resumeRef.current = initial;
         setResume(initial);
     }, [initial]);
 
@@ -131,53 +150,111 @@ export default function Page({ resume: initial }: PageProps) {
         resume.locales.find((locale) => locale.isMaster)?.label ??
         resume.masterLocale;
 
-    const executeSave = async (
+    const executeSave = (
         key: string,
         target: PendingSaveTarget,
         body: Record<string, unknown>,
+        token: number,
     ): Promise<void> => {
-        const token = (generationRef.current.get(key) ?? 0) + 1;
-        generationRef.current.set(key, token);
-        setSavingCount((count) => count + 1);
+        const previous = inFlightRef.current.get(key) ?? Promise.resolve();
 
-        try {
-            const result: SaveResult =
-                target.kind === 'identity'
-                    ? await updateResumeMutation.mutateAsync({
-                          resumeId: target.resumeId,
-                          body,
-                      })
-                    : await saveSectionMutation.mutateAsync({
-                          resumeId: target.resumeId,
-                          sectionId: target.sectionId,
-                          body,
-                      });
+        const run = previous
+            .catch(() => undefined)
+            .then(async () => {
+                if (generationRef.current.get(key) !== token) {
+                    return;
+                }
 
-            if (generationRef.current.get(key) !== token) {
-                return;
-            }
+                setSavingCount((count) => count + 1);
 
-            setResume(result.resume);
-            const nextStale = result.resume.locales.reduce(
-                (sum, locale) => sum + locale.staleCount,
-                0,
-            );
+                try {
+                    const result: SaveResult =
+                        target.kind === 'identity'
+                            ? await updateResumeMutation.mutateAsync({
+                                  resumeId: target.resumeId,
+                                  body,
+                              })
+                            : await saveSectionMutation.mutateAsync({
+                                  resumeId: target.resumeId,
+                                  sectionId: target.sectionId,
+                                  body,
+                              });
 
-            if (result.promptSync && nextStale !== dismissedStale) {
-                setAskSync(true);
-            }
-        } finally {
-            setSavingCount((count) => Math.max(0, count - 1));
-        }
+                    if (generationRef.current.get(key) !== token) {
+                        return;
+                    }
+
+                    applyResume((current) => {
+                        if (target.kind === 'identity') {
+                            return {
+                                ...current,
+                                locales: result.resume.locales,
+                                headerSync: result.resume.headerSync,
+                            };
+                        }
+
+                        const savedSection = result.resume.sections.find(
+                            (item) => item.id === target.sectionId,
+                        );
+
+                        if (!savedSection) {
+                            return {
+                                ...current,
+                                locales: result.resume.locales,
+                            };
+                        }
+
+                        return {
+                            ...current,
+                            locales: result.resume.locales,
+                            sections: current.sections.map((item) =>
+                                item.id === target.sectionId
+                                    ? {
+                                          ...item,
+                                          translation: {
+                                              ...item.translation,
+                                              sync: savedSection.translation
+                                                  .sync,
+                                          },
+                                      }
+                                    : item,
+                            ),
+                        };
+                    });
+
+                    const nextStale = result.resume.locales.reduce(
+                        (sum, locale) => sum + locale.staleCount,
+                        0,
+                    );
+
+                    if (result.promptSync && nextStale !== dismissedStale) {
+                        setAskSync(true);
+                    }
+                } catch {
+                    ToastManager.error('Could not save your changes.');
+                } finally {
+                    setSavingCount((count) => Math.max(0, count - 1));
+                }
+            })
+            .finally(() => {
+                if (inFlightRef.current.get(key) === run) {
+                    inFlightRef.current.delete(key);
+                }
+            });
+
+        inFlightRef.current.set(key, run);
+
+        return run;
     };
 
     const scheduleSave = (
-        next: ResumeDocument,
         key: string,
         target: PendingSaveTarget,
         body: Record<string, unknown>,
     ) => {
-        setResume(next);
+        const token = (generationRef.current.get(key) ?? 0) + 1;
+        generationRef.current.set(key, token);
+
         const existing = pendingRef.current.get(key);
 
         if (existing) {
@@ -186,29 +263,43 @@ export default function Page({ resume: initial }: PageProps) {
 
         const timer = window.setTimeout(() => {
             pendingRef.current.delete(key);
-            void executeSave(key, target, body);
+            void executeSave(key, target, body, token);
         }, 550);
 
-        pendingRef.current.set(key, { timer, target, body });
+        pendingRef.current.set(key, { timer, target, body, token });
     };
 
     const flushPendingSaves = async (): Promise<void> => {
         const entries = Array.from(pendingRef.current.entries());
         pendingRef.current.clear();
 
-        await Promise.all(
-            entries.map(([key, item]) => {
-                window.clearTimeout(item.timer);
+        for (const [key, item] of entries) {
+            window.clearTimeout(item.timer);
+            void executeSave(key, item.target, item.body, item.token);
+        }
 
-                return executeSave(key, item.target, item.body);
-            }),
-        );
+        const active = Array.from(inFlightRef.current.values());
+
+        if (active.length > 0) {
+            await Promise.allSettled(active);
+        }
     };
 
-    const saveIdentity = (patch: Partial<ResumeDocument>) => {
-        const next: ResumeDocument = { ...resume, ...patch };
+    const saveIdentity = (
+        patchOrUpdater:
+            | Partial<ResumeDocument>
+            | ((current: ResumeDocument) => Partial<ResumeDocument>),
+    ) => {
+        const next = applyResume((current) => {
+            const patch =
+                typeof patchOrUpdater === 'function'
+                    ? patchOrUpdater(current)
+                    : patchOrUpdater;
+
+            return { ...current, ...patch };
+        });
+
         scheduleSave(
-            next,
             `resume:${next.id}`,
             { kind: 'identity', resumeId: next.id },
             {
@@ -225,18 +316,18 @@ export default function Page({ resume: initial }: PageProps) {
     };
 
     const saveSection = (section: ResumeSection) => {
-        const next: ResumeDocument = {
-            ...resume,
-            sections: resume.sections.map((item) =>
+        const next = applyResume((current) => ({
+            ...current,
+            sections: current.sections.map((item) =>
                 item.id === section.id ? section : item,
             ),
-        };
+        }));
+
         scheduleSave(
-            next,
             `section:${section.id}`,
-            { kind: 'section', resumeId: resume.id, sectionId: section.id },
+            { kind: 'section', resumeId: next.id, sectionId: section.id },
             {
-                locale: resume.activeLocale,
+                locale: next.activeLocale,
                 visible: section.visible,
                 style: section.style,
                 entries: section.entries,
@@ -262,34 +353,54 @@ export default function Page({ resume: initial }: PageProps) {
     };
 
     const handleUploadPhoto = (file: File) => {
+        const current = resumeRef.current;
         const data = new FormData();
         data.append('photo', file);
-        data.append('locale', resume.activeLocale);
+        data.append('locale', current.activeLocale);
 
         void uploadPhotoMutation
-            .mutateAsync({ resumeId: resume.id, data })
+            .mutateAsync({ resumeId: current.id, data })
             .then((result) => {
-                setResume(result.resume);
+                applyResume((latest) => ({
+                    ...latest,
+                    photoUrl: result.resume.photoUrl,
+                }));
                 ToastManager.success('Photo updated');
             });
     };
 
     const handleAddSection = (type: string) => {
-        void flushPendingSaves().then(() =>
-            addSectionMutation
+        void flushPendingSaves().then(() => {
+            const current = resumeRef.current;
+
+            return addSectionMutation
                 .mutateAsync({
-                    resumeId: resume.id,
-                    body: { type, locale: resume.activeLocale },
+                    resumeId: current.id,
+                    body: { type, locale: current.activeLocale },
                 })
                 .then((result) => {
-                    setResume(result.resume);
                     const newest = result.resume.sections.at(-1);
+
+                    applyResume((latest) => {
+                        const existingIds = new Set(
+                            latest.sections.map((item) => item.id),
+                        );
+                        const added = result.resume.sections.filter(
+                            (item) => !existingIds.has(item.id),
+                        );
+
+                        return {
+                            ...latest,
+                            locales: result.resume.locales,
+                            sections: [...latest.sections, ...added],
+                        };
+                    });
 
                     if (newest) {
                         setExpandedId(newest.id);
                     }
-                }),
-        );
+                });
+        });
     };
 
     const handleAddEntry = (section: ResumeSection) => {
@@ -312,39 +423,57 @@ export default function Page({ resume: initial }: PageProps) {
     };
 
     const handleDeleteSection = (sectionId: string) => {
-        void flushPendingSaves().then(() =>
-            deleteSectionMutation
+        void flushPendingSaves().then(() => {
+            const current = resumeRef.current;
+
+            return deleteSectionMutation
                 .mutateAsync({
-                    resumeId: resume.id,
+                    resumeId: current.id,
                     sectionId,
-                    locale: resume.activeLocale,
+                    locale: current.activeLocale,
                 })
                 .then((result) => {
-                    setResume(result.resume);
+                    applyResume((latest) => ({
+                        ...latest,
+                        locales: result.resume.locales,
+                        sections: latest.sections.filter(
+                            (item) => item.id !== sectionId,
+                        ),
+                    }));
 
                     if (expandedId === sectionId) {
                         setExpandedId(null);
                     }
-                }),
-        );
+                });
+        });
     };
 
     const handleReorderSections = (ids: string[]) => {
-        const reordered = ids
-            .map((id, position) => {
-                const found = resume.sections.find((item) => item.id === id);
+        const next = applyResume((current) => {
+            const reordered = ids
+                .map((id, position) => {
+                    const found = current.sections.find(
+                        (item) => item.id === id,
+                    );
 
-                return found ? { ...found, position } : null;
-            })
-            .filter((item): item is ResumeSection => item !== null);
+                    return found ? { ...found, position } : null;
+                })
+                .filter((item): item is ResumeSection => item !== null);
 
-        setResume({ ...resume, sections: reordered });
+            return { ...current, sections: reordered };
+        });
+
         void reorderSectionsMutation
             .mutateAsync({
-                resumeId: resume.id,
-                body: { ids, locale: resume.activeLocale },
+                resumeId: next.id,
+                body: { ids, locale: next.activeLocale },
             })
-            .then((result) => setResume(result.resume));
+            .then((result) => {
+                applyResume((latest) => ({
+                    ...latest,
+                    locales: result.resume.locales,
+                }));
+            });
     };
 
     const handleSwitchLocale = (locale: string) => {
@@ -376,7 +505,7 @@ export default function Page({ resume: initial }: PageProps) {
                 }),
             )
             .then((result) => {
-                setResume(result.resume);
+                applyResume(result.resume);
                 ToastManager.success(`${label} added`);
                 router.get(
                     route('resumes.show', { resume: resume.id }),
@@ -412,7 +541,7 @@ export default function Page({ resume: initial }: PageProps) {
                 }),
             )
             .then((result) => {
-                setResume(result.resume);
+                applyResume(result.resume);
                 ToastManager.success(`${label} removed`);
 
                 if (resume.activeLocale === locale) {
@@ -450,7 +579,7 @@ export default function Page({ resume: initial }: PageProps) {
                 }),
             )
             .then((result) => {
-                setResume(result.resume);
+                applyResume(result.resume);
                 setAskSync(false);
                 ToastManager.success('Translations updated');
             })
@@ -486,7 +615,7 @@ export default function Page({ resume: initial }: PageProps) {
                 }),
             )
             .then((result) => {
-                setResume(result.resume);
+                applyResume(result.resume);
                 ToastManager.success('Translation restored');
             })
             .finally(() => {
@@ -524,7 +653,9 @@ export default function Page({ resume: initial }: PageProps) {
     };
 
     const handleChangeTheme = (patch: Partial<Theme>) => {
-        saveIdentity({ theme: { ...resume.theme, ...patch } });
+        saveIdentity((current) => ({
+            theme: { ...current.theme, ...patch },
+        }));
     };
 
     const handleDownload = () => {

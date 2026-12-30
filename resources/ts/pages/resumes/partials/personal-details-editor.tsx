@@ -8,6 +8,8 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers';
+import type { Dayjs } from 'dayjs';
 import {
     AlignCenter,
     AlignLeft,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { ResumeTemplateKey } from '@/enums/resume-template-key';
+import { dayjs } from '@/lib/dayjs';
 import type {
     PersonalDetail,
     PersonalDetailType,
@@ -46,6 +49,20 @@ interface PersonalDetailsEditorProps {
 
 const INPUT_CLASS =
     'w-full rounded-xl bg-[#f1f5f9] px-4 py-3 text-[15px] text-neutral-950 outline-none ring-1 ring-transparent transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-neutral-400';
+
+const parseDateOfBirthValue = (value: string): Dayjs | null => {
+    const trimmed = value.trim();
+
+    if (!trimmed) {
+        return null;
+    }
+
+    const parsed = /^\d{2}\/\d{4}$/.test(trimmed)
+        ? dayjs(trimmed, 'MM/YYYY')
+        : dayjs(trimmed);
+
+    return parsed.isValid() ? parsed : null;
+};
 
 const ALIGN_OPTIONS = [
     { value: 'left', icon: AlignLeft },
@@ -149,6 +166,18 @@ export const PersonalDetailsEditor = ({
         onChange({
             personalDetails: details.filter((_, idx) => idx !== index),
         });
+    };
+
+    const handleDateOfBirthChange = (index: number, value: Dayjs | null) => {
+        if (!value) {
+            updateDetail(index, { value: '' });
+
+            return;
+        }
+
+        if (value.isValid()) {
+            updateDetail(index, { value: value.format('MMM D, YYYY') });
+        }
     };
 
     const handleToggleLink = (linkKey: string, currentlyVisible: boolean) => {
@@ -357,41 +386,69 @@ export const PersonalDetailsEditor = ({
                                     </Box>
 
                                     <Box className="flex items-center gap-2">
-                                        <Box className="flex flex-1 items-center gap-2 rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent transition-all focus-within:bg-white focus-within:ring-neutral-400">
-                                            <input
-                                                id={`detail-${linkKey}`}
-                                                type={meta.inputType ?? 'text'}
-                                                value={detail.value}
-                                                placeholder={meta.placeholder}
-                                                onChange={(event) =>
-                                                    updateDetail(index, {
-                                                        value: event.target
-                                                            .value,
-                                                    })
-                                                }
-                                                className="w-full min-w-0 bg-transparent px-4 py-3 text-[15px] text-neutral-950 outline-none placeholder:text-neutral-400"
-                                            />
-
-                                            {meta.linkable ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleToggleLink(
-                                                            linkKey,
-                                                            isLinkVisible,
+                                        {detail.type === 'date_of_birth' ? (
+                                            <Box className="min-w-0 flex-1">
+                                                <DatePicker
+                                                    format="MMM D, YYYY"
+                                                    openTo="year"
+                                                    disableFuture
+                                                    value={parseDateOfBirthValue(
+                                                        detail.value,
+                                                    )}
+                                                    onChange={(value) =>
+                                                        handleDateOfBirthChange(
+                                                            index,
+                                                            value,
                                                         )
                                                     }
-                                                    className={
-                                                        isLinkVisible
-                                                            ? 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0f766e] shadow-2xs'
-                                                            : 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-medium text-neutral-700 shadow-2xs hover:text-neutral-950'
+                                                    slotProps={{
+                                                        textField: {
+                                                            id: `detail-${linkKey}`,
+                                                        },
+                                                    }}
+                                                />
+                                            </Box>
+                                        ) : (
+                                            <Box className="flex flex-1 items-center gap-2 rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent transition-all focus-within:bg-white focus-within:ring-neutral-400">
+                                                <input
+                                                    id={`detail-${linkKey}`}
+                                                    type={
+                                                        meta.inputType ?? 'text'
                                                     }
-                                                >
-                                                    <Link2 size={14} />
-                                                    <span>Link</span>
-                                                </button>
-                                            ) : null}
-                                        </Box>
+                                                    value={detail.value}
+                                                    placeholder={
+                                                        meta.placeholder
+                                                    }
+                                                    onChange={(event) =>
+                                                        updateDetail(index, {
+                                                            value: event.target
+                                                                .value,
+                                                        })
+                                                    }
+                                                    className="w-full min-w-0 bg-transparent px-4 py-3 text-[15px] text-neutral-950 outline-none placeholder:text-neutral-400"
+                                                />
+
+                                                {meta.linkable ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleToggleLink(
+                                                                linkKey,
+                                                                isLinkVisible,
+                                                            )
+                                                        }
+                                                        className={
+                                                            isLinkVisible
+                                                                ? 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0f766e] shadow-2xs'
+                                                                : 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-medium text-neutral-700 shadow-2xs hover:text-neutral-950'
+                                                        }
+                                                    >
+                                                        <Link2 size={14} />
+                                                        <span>Link</span>
+                                                    </button>
+                                                ) : null}
+                                            </Box>
+                                        )}
 
                                         <Box
                                             aria-label={`Drag to reorder ${meta.label}`}

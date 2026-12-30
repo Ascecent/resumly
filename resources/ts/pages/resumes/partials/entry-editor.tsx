@@ -8,6 +8,8 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers';
+import type { Dayjs } from 'dayjs';
 import {
     AlignCenter,
     AlignLeft,
@@ -21,11 +23,11 @@ import {
     RefreshCw,
     SlidersHorizontal,
     Trash2,
-    X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { RichText } from '@/components/resume/rich-text';
 import { ResumeSectionType } from '@/enums/resume-section-type';
+import { dayjs } from '@/lib/dayjs';
 import type {
     ResumeDocument,
     ResumeSection,
@@ -45,6 +47,16 @@ interface EntryEditorProps {
 
 const INPUT_CLASS =
     'w-full rounded-xl bg-[#f1f5f9] px-4 py-3 text-[15px] text-neutral-950 outline-none ring-1 ring-transparent transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-neutral-400';
+
+const parseMonthValue = (value: string | null | undefined): Dayjs | null => {
+    if (!value) {
+        return null;
+    }
+
+    const parsed = dayjs(value.length === 7 ? `${value}-01` : value);
+
+    return parsed.isValid() ? parsed : null;
+};
 
 const SKILL_LEVELS = [
     'Beginner',
@@ -179,24 +191,28 @@ export const EntryEditor = ({
         updateShared({ url: event.target.value || null });
     };
 
-    const handleStartDateChange = (
-        event: React.ChangeEvent<HTMLInputElement>,
-    ) => {
-        updateShared({ startDate: event.target.value || null });
+    const handleStartDateChange = (value: Dayjs | null) => {
+        if (!value) {
+            updateShared({ startDate: null });
+
+            return;
+        }
+
+        if (value.isValid()) {
+            updateShared({ startDate: value.format('YYYY-MM') });
+        }
     };
 
-    const handleClearStartDate = () => {
-        updateShared({ startDate: null });
-    };
+    const handleEndDateChange = (value: Dayjs | null) => {
+        if (!value) {
+            updateShared({ endDate: null });
 
-    const handleEndDateChange = (
-        event: React.ChangeEvent<HTMLInputElement>,
-    ) => {
-        updateShared({ endDate: event.target.value || null });
-    };
+            return;
+        }
 
-    const handleClearEndDate = () => {
-        updateShared({ endDate: null });
+        if (value.isValid()) {
+            updateShared({ endDate: value.format('YYYY-MM') });
+        }
     };
 
     const handleIsCurrentChange = (
@@ -434,81 +450,72 @@ export const EntryEditor = ({
                             ) : null}
 
                             {typeMeta?.usesDates ? (
-                                <Box className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                                    <Box className="flex flex-col gap-2">
-                                        <label
-                                            htmlFor="entry-start-date"
-                                            className="text-sm font-semibold text-neutral-800"
-                                        >
-                                            Start Date
-                                        </label>
-                                        <Box className="flex items-center rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
-                                            <input
-                                                id="entry-start-date"
-                                                type="month"
-                                                value={entry?.startDate ?? ''}
+                                <Box className="flex flex-col gap-4">
+                                    <Box className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <Box className="flex flex-col gap-2">
+                                            <label
+                                                htmlFor="entry-start-date"
+                                                className="text-sm font-semibold text-neutral-800"
+                                            >
+                                                Start Date
+                                            </label>
+                                            <DatePicker
+                                                views={['year', 'month']}
+                                                openTo="year"
+                                                format="MMM YYYY"
+                                                value={parseMonthValue(
+                                                    entry?.startDate,
+                                                )}
                                                 onChange={handleStartDateChange}
-                                                className="w-full min-w-0 bg-transparent px-4 py-2 text-sm text-neutral-900 outline-none"
+                                                slotProps={{
+                                                    textField: {
+                                                        id: 'entry-start-date',
+                                                    },
+                                                }}
                                             />
-                                            {entry?.startDate ? (
-                                                <button
-                                                    type="button"
-                                                    aria-label="Clear start date"
-                                                    onClick={
-                                                        handleClearStartDate
-                                                    }
-                                                    className="cursor-pointer rounded-md p-1 text-neutral-400 hover:text-neutral-700"
-                                                >
-                                                    <X size={14} />
-                                                </button>
-                                            ) : null}
                                         </Box>
-                                    </Box>
 
-                                    <Box className="flex flex-col gap-2">
-                                        <label
-                                            htmlFor="entry-end-date"
-                                            className="text-sm font-semibold text-neutral-800"
-                                        >
-                                            End Date
-                                        </label>
-                                        <Box className="flex items-center rounded-xl bg-[#f1f5f9] pr-2 ring-1 ring-transparent focus-within:bg-white focus-within:ring-neutral-400">
-                                            <input
-                                                id="entry-end-date"
-                                                type="month"
+                                        <Box className="flex flex-col gap-2">
+                                            <label
+                                                htmlFor="entry-end-date"
+                                                className="text-sm font-semibold text-neutral-800"
+                                            >
+                                                End Date
+                                            </label>
+                                            <DatePicker
+                                                views={['year', 'month']}
+                                                openTo="year"
+                                                format="MMM YYYY"
                                                 disabled={Boolean(
                                                     entry?.isCurrent,
                                                 )}
                                                 value={
                                                     entry?.isCurrent
-                                                        ? ''
-                                                        : (entry?.endDate ?? '')
+                                                        ? null
+                                                        : parseMonthValue(
+                                                              entry?.endDate,
+                                                          )
                                                 }
                                                 onChange={handleEndDateChange}
-                                                className="w-full min-w-0 bg-transparent px-4 py-2 text-sm text-neutral-900 outline-none disabled:opacity-40"
+                                                slotProps={{
+                                                    textField: {
+                                                        id: 'entry-end-date',
+                                                    },
+                                                }}
                                             />
-                                            {entry?.endDate &&
-                                            !entry.isCurrent ? (
-                                                <button
-                                                    type="button"
-                                                    aria-label="Clear end date"
-                                                    onClick={handleClearEndDate}
-                                                    className="cursor-pointer rounded-md p-1 text-neutral-400 hover:text-neutral-700"
-                                                >
-                                                    <X size={14} />
-                                                </button>
-                                            ) : null}
+                                            <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-600">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={Boolean(
+                                                        entry?.isCurrent,
+                                                    )}
+                                                    onChange={
+                                                        handleIsCurrentChange
+                                                    }
+                                                />
+                                                <span>Present</span>
+                                            </label>
                                         </Box>
-                                        <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-600">
-                                            <input
-                                                type="checkbox"
-                                                checked={Boolean(
-                                                    entry?.isCurrent,
-                                                )}
-                                                onChange={handleIsCurrentChange}
-                                            />
-                                            <span>Present</span>
-                                        </label>
                                     </Box>
 
                                     <Box className="flex flex-col gap-2">

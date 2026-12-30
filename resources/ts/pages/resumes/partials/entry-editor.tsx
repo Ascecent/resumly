@@ -14,6 +14,7 @@ import {
     AlignCenter,
     AlignLeft,
     AlignRight,
+    ArrowLeft,
     Check,
     ChevronDown,
     ChevronUp,
@@ -275,12 +276,24 @@ export const EntryEditor = ({
             <Card className="rounded-2xl! bg-white! shadow-xs! ring-1 ring-black/6">
                 <CardContent className="flex flex-col gap-6 p-6!">
                     <Box className="flex items-center justify-between gap-4 border-b border-neutral-100 pb-4">
-                        <Typography
-                            variant="h5"
-                            className="text-2xl! font-extrabold! tracking-tight! text-neutral-950!"
-                        >
-                            {isProfile ? 'Edit Profile' : 'Edit Entry'}
-                        </Typography>
+                        <Box className="flex min-w-0 items-center gap-2">
+                            <Tooltip title="Back to sections">
+                                <IconButton
+                                    size="small"
+                                    aria-label="Back to sections"
+                                    onClick={onDone}
+                                    className="rounded-xl! bg-[#f1f5f9]! p-2! text-neutral-700! hover:bg-[#e2e8f0]! hover:text-neutral-950!"
+                                >
+                                    <ArrowLeft size={18} />
+                                </IconButton>
+                            </Tooltip>
+                            <Typography
+                                variant="h5"
+                                className="truncate text-2xl! font-extrabold! tracking-tight! text-neutral-950!"
+                            >
+                                {isProfile ? 'Edit Profile' : 'Edit Entry'}
+                            </Typography>
+                        </Box>
 
                         {!isProfile && entry ? (
                             <Box className="flex items-center gap-2">

@@ -14,6 +14,7 @@ import {
     AlignCenter,
     AlignLeft,
     AlignRight,
+    ArrowLeft,
     ArrowUpDown,
     Camera,
     Check,
@@ -237,12 +238,24 @@ export const PersonalDetailsEditor = ({
         <Box className="flex flex-col gap-4">
             <Card className="rounded-2xl! bg-white! shadow-xs! ring-1 ring-black/6">
                 <CardContent className="flex flex-col gap-6 p-6!">
-                    <Typography
-                        variant="h5"
-                        className="border-b border-neutral-100 pb-4 text-2xl! font-extrabold! tracking-tight! text-neutral-950!"
-                    >
-                        Edit Personal Details
-                    </Typography>
+                    <Box className="flex items-center gap-2 border-b border-neutral-100 pb-4">
+                        <Tooltip title="Back to sections">
+                            <IconButton
+                                size="small"
+                                aria-label="Back to sections"
+                                onClick={onDone}
+                                className="rounded-xl! bg-[#f1f5f9]! p-2! text-neutral-700! hover:bg-[#e2e8f0]! hover:text-neutral-950!"
+                            >
+                                <ArrowLeft size={18} />
+                            </IconButton>
+                        </Tooltip>
+                        <Typography
+                            variant="h5"
+                            className="truncate text-2xl! font-extrabold! tracking-tight! text-neutral-950!"
+                        >
+                            Edit Personal Details
+                        </Typography>
+                    </Box>
 
                     <Box className="grid grid-cols-1 items-start gap-6 sm:grid-cols-[1fr_140px]">
                         <Box className="flex flex-col gap-4">

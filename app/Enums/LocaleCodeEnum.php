@@ -28,4 +28,16 @@ enum LocaleCodeEnum: string
             self::ITALIAN => 'Italiano',
         };
     }
+
+    public function presentLabel(): string
+    {
+        return match ($this) {
+            self::ENGLISH => 'Present',
+            self::SPANISH => 'Actualidad',
+            self::FRENCH => 'Présent',
+            self::GERMAN => 'Heute',
+            self::PORTUGUESE => 'Atual',
+            self::ITALIAN => 'Presente',
+        };
+    }
 }

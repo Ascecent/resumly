@@ -47,6 +47,7 @@ final class ResumeDocumentService
             ),
             'photoUrl' => $resume->photo_path ? Storage::disk('public')->url($resume->photo_path) : null,
             'activeLocale' => $active,
+            'presentLabel' => LocaleCodeEnum::tryFrom($active)?->presentLabel() ?? 'Present',
             'fullName' => $activeRow !== null ? ($activeRow->full_name ?? '') : '',
             'headline' => $activeRow !== null ? ($activeRow->headline ?? '') : '',
             'headerSync' => $activeRow !== null ? ($activeRow->sync ?? []) : [],

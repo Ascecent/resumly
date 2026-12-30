@@ -190,7 +190,7 @@ export const Preview = ({ resume, paperId = 'resume-paper' }: PreviewProps) => {
                                 theme.dateFormat,
                             );
                             const endText = entry.isCurrent
-                                ? 'Present'
+                                ? resume.presentLabel
                                 : formatResumeDate(
                                       entry.endDate,
                                       theme.dateFormat,

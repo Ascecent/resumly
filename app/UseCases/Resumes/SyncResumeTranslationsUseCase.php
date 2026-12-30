@@ -102,7 +102,18 @@ final class SyncResumeTranslationsUseCase
                     $masterFields = [];
                 }
 
+                $translatesEntries = $section->type->translatesEntries();
+                $verbatimValues = [];
+                $verbatimKeys = [];
+
                 foreach ($plan->staleUnlocked($masterFields, $targetTranslation->sync ?? [], $force) as $key) {
+                    if (! $translatesEntries && str_starts_with($key, 'entries.')) {
+                        $verbatimValues[$key] = $masterFields[$key];
+                        $verbatimKeys[] = $key;
+
+                        continue;
+                    }
+
                     $jobs[] = [
                         'kind' => 'section',
                         'key' => $key,
@@ -111,6 +122,19 @@ final class SyncResumeTranslationsUseCase
                         'translation' => $targetTranslation,
                         'masterFields' => $masterFields,
                     ];
+                }
+
+                if ($verbatimKeys !== []) {
+                    $targetTranslation->entries = $plan->writeEntryValues(
+                        $targetTranslation->entries ?? [],
+                        $verbatimValues,
+                    );
+                    $targetTranslation->sync = $plan->markTranslated(
+                        $masterFields,
+                        $verbatimKeys,
+                        $targetTranslation->sync ?? [],
+                        $force,
+                    );
                 }
             }
 

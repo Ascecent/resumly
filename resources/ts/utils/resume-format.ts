@@ -35,12 +35,16 @@ export const defaultMarginMm = (margin: string): number => {
 export const formatEntrySubtitle = (
     entry: SharedEntry,
     wording: Wording | undefined,
+    presentLabel = 'Present',
 ): string => {
     if (entry.level) {
         return entry.level;
     }
 
-    const dates = [entry.startDate, entry.isCurrent ? 'Present' : entry.endDate]
+    const dates = [
+        entry.startDate,
+        entry.isCurrent ? presentLabel : entry.endDate,
+    ]
         .filter(Boolean)
         .join(' – ');
 

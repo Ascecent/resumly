@@ -110,6 +110,9 @@ class ResumePdfService
 
         /** @var list<array<string, mixed>> $allSections */
         $allSections = is_array($document['sections'] ?? null) ? $document['sections'] : [];
+        $presentLabel = is_string($document['presentLabel'] ?? null) && $document['presentLabel'] !== ''
+            ? $document['presentLabel']
+            : 'Present';
         $preparedSections = [];
 
         foreach ($allSections as $section) {
@@ -117,7 +120,7 @@ class ResumePdfService
                 continue;
             }
 
-            $prepared = $this->prepareSection($section, $dateFormat);
+            $prepared = $this->prepareSection($section, $dateFormat, $presentLabel);
 
             if ($prepared !== null) {
                 $preparedSections[] = $prepared;
@@ -264,7 +267,7 @@ class ResumePdfService
      * @param  array<string, mixed>  $section
      * @return array<string, mixed>|null
      */
-    private function prepareSection(array $section, string $dateFormat): ?array
+    private function prepareSection(array $section, string $dateFormat, string $presentLabel): ?array
     {
         $type = (string) ($section['type'] ?? '');
         /** @var array<string, mixed> $translation */
@@ -323,7 +326,7 @@ class ResumePdfService
 
             $start = $this->formatDate(isset($entry['startDate']) ? (string) $entry['startDate'] : null, $dateFormat);
             $end = ! empty($entry['isCurrent'])
-                ? 'Present'
+                ? $presentLabel
                 : $this->formatDate(isset($entry['endDate']) ? (string) $entry['endDate'] : null, $dateFormat);
             $dates = implode(' – ', array_filter([$start, $end], fn (string $part): bool => $part !== ''));
 

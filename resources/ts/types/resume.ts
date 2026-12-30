@@ -100,6 +100,7 @@ export type ResumeDocument = {
     personalDetails: PersonalDetail[];
     photoUrl: string | null;
     activeLocale: string;
+    presentLabel: string;
     fullName: string;
     headline: string;
     headerSync: Record<string, FieldSync>;

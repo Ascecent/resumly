@@ -175,7 +175,7 @@ export const SectionList = ({
                 return (
                     <Card
                         key={section.id}
-                        draggable
+                        draggable={!isEditingHeading}
                         onDragStart={() => setDraggedSectionId(section.id)}
                         onDragOver={handleDragOver}
                         onDrop={() => handleSectionDrop(section.id)}
@@ -183,25 +183,71 @@ export const SectionList = ({
                         className="rounded-2xl! bg-white! shadow-xs! ring-1 ring-black/6 transition-shadow hover:shadow-sm!"
                     >
                         <CardContent className="p-0!">
-                            <Box className="flex items-center gap-2 px-6 py-4">
+                            <Box className="flex items-center gap-2 px-4 py-4">
                                 <Box className="cursor-grab text-neutral-300 hover:text-neutral-600">
                                     <GripVertical size={18} />
                                 </Box>
 
-                                <button
-                                    type="button"
-                                    onClick={() => onToggleExpand(section.id)}
-                                    className="flex flex-1 cursor-pointer items-center justify-between gap-2 text-left"
-                                >
-                                    <Box className="flex min-w-0 items-center gap-4">
-                                        <Icon
-                                            size={20}
-                                            className={
-                                                section.visible
-                                                    ? 'shrink-0 text-neutral-900'
-                                                    : 'shrink-0 text-neutral-400'
+                                <Icon
+                                    size={20}
+                                    className={
+                                        section.visible
+                                            ? 'shrink-0 text-neutral-900'
+                                            : 'shrink-0 text-neutral-400'
+                                    }
+                                />
+
+                                {isEditingHeading ? (
+                                    <Box className="flex min-w-0 flex-1 flex-col gap-2">
+                                        <input
+                                            type="text"
+                                            autoFocus
+                                            aria-label="Section heading"
+                                            value={section.translation.heading}
+                                            onChange={(event) =>
+                                                onSaveSection({
+                                                    ...section,
+                                                    translation: {
+                                                        ...section.translation,
+                                                        heading:
+                                                            event.target.value,
+                                                    },
+                                                })
                                             }
+                                            onBlur={handleHeadingBlur}
+                                            onKeyDown={handleHeadingKeyDown}
+                                            className="w-full rounded-lg bg-[#f1f5f9] px-4 py-2 text-[15px] font-bold text-neutral-900 ring-1 ring-neutral-300 outline-none focus:bg-white focus:ring-neutral-400"
                                         />
+                                        {headingLocked ? (
+                                            <Box className="flex items-center gap-2 text-xs text-neutral-500">
+                                                <span>Edited by you</span>
+                                                <button
+                                                    type="button"
+                                                    onMouseDown={
+                                                        handlePreventMouseDown
+                                                    }
+                                                    onClick={() =>
+                                                        onUseTranslation(
+                                                            section.id,
+                                                            'heading',
+                                                        )
+                                                    }
+                                                    className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#0f766e] hover:underline"
+                                                >
+                                                    <RefreshCw size={12} />
+                                                    Use translation
+                                                </button>
+                                            </Box>
+                                        ) : null}
+                                    </Box>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            onToggleExpand(section.id)
+                                        }
+                                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+                                    >
                                         <Typography
                                             className={
                                                 section.visible
@@ -212,138 +258,96 @@ export const SectionList = ({
                                             {section.translation.heading ||
                                                 section.type}
                                         </Typography>
-                                    </Box>
+                                    </button>
+                                )}
 
-                                    <Box className="flex items-center gap-2 text-neutral-500">
-                                        {!isProfile &&
-                                        section.entries.length > 0 ? (
-                                            <span className="text-sm font-semibold text-neutral-500">
-                                                {section.entries.length}
-                                            </span>
-                                        ) : null}
-                                        {isExpanded ? (
-                                            <ChevronUp size={20} />
-                                        ) : (
-                                            <ChevronDown size={20} />
-                                        )}
-                                    </Box>
-                                </button>
-                            </Box>
-
-                            {isExpanded ? (
-                                <Box className="flex flex-col gap-4 border-t border-neutral-100 px-4 pt-4 pb-4">
-                                    <Box className="flex flex-wrap items-center justify-between gap-2">
-                                        {isEditingHeading ? (
-                                            <Box className="flex flex-1 flex-col gap-2">
-                                                <input
-                                                    type="text"
-                                                    autoFocus
-                                                    value={
-                                                        section.translation
-                                                            .heading
-                                                    }
-                                                    onChange={(event) =>
-                                                        onSaveSection({
-                                                            ...section,
-                                                            translation: {
-                                                                ...section.translation,
-                                                                heading:
-                                                                    event.target
-                                                                        .value,
-                                                            },
-                                                        })
-                                                    }
-                                                    onBlur={handleHeadingBlur}
-                                                    onKeyDown={
-                                                        handleHeadingKeyDown
-                                                    }
-                                                    className="w-full rounded-lg bg-[#f1f5f9] px-4 py-2 text-sm font-semibold text-neutral-900 ring-1 ring-neutral-300 outline-none"
-                                                />
-                                                {headingLocked ? (
-                                                    <Box className="flex items-center gap-2 text-xs text-neutral-500">
-                                                        <span>
-                                                            Edited by you
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onMouseDown={
-                                                                handlePreventMouseDown
-                                                            }
-                                                            onClick={() =>
-                                                                onUseTranslation(
-                                                                    section.id,
-                                                                    'heading',
-                                                                )
-                                                            }
-                                                            className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#0f766e] hover:underline"
-                                                        >
-                                                            <RefreshCw
-                                                                size={12}
-                                                            />
-                                                            Use translation
-                                                        </button>
-                                                    </Box>
-                                                ) : null}
-                                            </Box>
-                                        ) : (
-                                            <button
-                                                type="button"
+                                <Box className="flex shrink-0 items-center gap-2">
+                                    {!isEditingHeading ? (
+                                        <Tooltip title="Edit heading">
+                                            <IconButton
+                                                size="small"
+                                                aria-label="Edit heading"
                                                 onClick={() =>
                                                     setEditingHeadingId(
                                                         section.id,
                                                     )
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+                                                className="rounded-lg! p-2! text-neutral-500! hover:text-neutral-900!"
                                             >
-                                                <Pencil size={13} />
-                                                <span>Edit Heading</span>
-                                            </button>
+                                                <Pencil size={15} />
+                                            </IconButton>
+                                        </Tooltip>
+                                    ) : null}
+
+                                    <Tooltip
+                                        title={
+                                            section.visible
+                                                ? 'Hide section on resume'
+                                                : 'Show section on resume'
+                                        }
+                                    >
+                                        <IconButton
+                                            size="small"
+                                            aria-label="Toggle section visibility"
+                                            onClick={() =>
+                                                onSaveSection({
+                                                    ...section,
+                                                    visible: !section.visible,
+                                                })
+                                            }
+                                            className="rounded-lg! p-2! text-neutral-500! hover:text-neutral-900!"
+                                        >
+                                            {section.visible ? (
+                                                <Eye size={16} />
+                                            ) : (
+                                                <EyeOff size={16} />
+                                            )}
+                                        </IconButton>
+                                    </Tooltip>
+
+                                    <Tooltip title="Delete section">
+                                        <IconButton
+                                            size="small"
+                                            aria-label="Delete section"
+                                            onClick={() =>
+                                                onDeleteSection(section.id)
+                                            }
+                                            className="rounded-lg! p-2! text-neutral-500! hover:text-red-600!"
+                                        >
+                                            <Trash2 size={16} />
+                                        </IconButton>
+                                    </Tooltip>
+
+                                    {!isProfile &&
+                                    section.entries.length > 0 ? (
+                                        <span className="text-sm font-semibold text-neutral-500">
+                                            {section.entries.length}
+                                        </span>
+                                    ) : null}
+
+                                    <IconButton
+                                        size="small"
+                                        aria-label={
+                                            isExpanded
+                                                ? 'Collapse section'
+                                                : 'Expand section'
+                                        }
+                                        onClick={() =>
+                                            onToggleExpand(section.id)
+                                        }
+                                        className="rounded-lg! p-2! text-neutral-500! hover:text-neutral-900!"
+                                    >
+                                        {isExpanded ? (
+                                            <ChevronUp size={18} />
+                                        ) : (
+                                            <ChevronDown size={18} />
                                         )}
+                                    </IconButton>
+                                </Box>
+                            </Box>
 
-                                        <Box className="flex items-center gap-2">
-                                            <Tooltip
-                                                title={
-                                                    section.visible
-                                                        ? 'Hide section on resume'
-                                                        : 'Show section on resume'
-                                                }
-                                            >
-                                                <IconButton
-                                                    size="small"
-                                                    aria-label="Toggle section visibility"
-                                                    onClick={() =>
-                                                        onSaveSection({
-                                                            ...section,
-                                                            visible:
-                                                                !section.visible,
-                                                        })
-                                                    }
-                                                    className="rounded-lg! p-2! text-neutral-500!"
-                                                >
-                                                    {section.visible ? (
-                                                        <Eye size={16} />
-                                                    ) : (
-                                                        <EyeOff size={16} />
-                                                    )}
-                                                </IconButton>
-                                            </Tooltip>
-                                            <Tooltip title="Delete section">
-                                                <IconButton
-                                                    size="small"
-                                                    aria-label="Delete section"
-                                                    onClick={() =>
-                                                        onDeleteSection(
-                                                            section.id,
-                                                        )
-                                                    }
-                                                    className="rounded-lg! p-2! text-neutral-500! hover:text-red-600!"
-                                                >
-                                                    <Trash2 size={16} />
-                                                </IconButton>
-                                            </Tooltip>
-                                        </Box>
-                                    </Box>
-
+                            {isExpanded ? (
+                                <Box className="flex flex-col gap-4 border-t border-neutral-100 px-4 pt-4 pb-4">
                                     {isProfile ? (
                                         <button
                                             type="button"
@@ -373,6 +377,7 @@ export const SectionList = ({
                                                     formatEntrySubtitle(
                                                         entry,
                                                         words,
+                                                        resume.presentLabel,
                                                     );
 
                                                 return (

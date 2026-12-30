@@ -88,4 +88,9 @@ enum ResumeSectionTypeEnum: string
     {
         return $this->usesDescription();
     }
+
+    public function translatesEntries(): bool
+    {
+        return ! in_array($this, [self::SKILLS, self::CERTIFICATES, self::REFERENCES], true);
+    }
 }
